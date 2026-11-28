@@ -1,0 +1,39 @@
+const express = require("express");
+const cors = require("cors");
+const mongoose = require("mongoose");
+
+function createApp() {
+  const app = express();
+  app.disable("x-powered-by");
+  app.use(cors({ origin: process.env.CLIENT_ORIGIN || "http://localhost:5173" }));
+  app.use(express.json({ limit: "1mb" }));
+
+  app.get("/api/health", async (req, res) => {
+    let connected = false;
+    if (mongoose.connection.readyState === 1 && mongoose.connection.db) {
+      try {
+        await mongoose.connection.db.command({ ping: 1 }, { timeoutMS: 3000 });
+        connected = true;
+      } catch {
+        // The database is not responding.
+      }
+    }
+    res.status(connected ? 200 : 503).json({
+      status: connected ? "ok" : "not_ready",
+      database: connected ? "connected" : "disconnected",
+    });
+  });
+
+  // Add the team's routes here before the 404 handler.
+
+  app.use((req, res) => res.status(404).json({ message: "Route not found" }));
+  app.use((err, req, res, next) => {
+    if (res.headersSent) return next(err);
+    const status = Number.isInteger(err.status) && err.status >= 400 && err.status < 500
+      ? err.status : 500;
+    res.status(status).json({ message: status === 500 ? "Internal server error" : "Invalid request" });
+  });
+  return app;
+}
+
+module.exports = { createApp };
