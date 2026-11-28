@@ -9,4 +9,4 @@
 
 Use your own dev branch and merge the latest main before starting. Write and understand your own implementation using the course lectures. Use one Property model. Confirm the Favorites/Compare mapping and the CRUD split with the instructor.
 
-Atlas accounts and configuration templates remain available. Source files are intentionally empty; the connection, server and endpoint tests must be implemented and verified again.
+Atlas accounts and configuration templates remain available. Only the server and database connection have starter code; feature files remain empty. Verify local startup before implementing and testing endpoints.
