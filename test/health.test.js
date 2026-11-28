@@ -1,7 +1,7 @@
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
-import { once } from 'node:events';
-import { createApp } from '../src/app.js';
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { once } = require('node:events');
+const { createApp } = require('../app');
 
 test('API scaffold reports unavailable database and handles missing or malformed requests', async () => {
   const server = createApp().listen(0, '127.0.0.1');
