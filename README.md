@@ -1,165 +1,158 @@
-# HAVENLY-API
+# HAVENLY API
 
-DEPI backend using Node.js 22+, Express and MongoDB. The current app provides a
-database-aware health endpoint. Team authentication, property, dashboard and
-other feature routes are not connected in `app.js` yet; their completion is pending.
+Backend for HAVENLY, built with Node.js, Express and MongoDB.
 
-## Local setup
+## Getting started
 
-Use your assigned `dev/...` branch. Dependencies are already installed on the
-coordinator's laptop; a fresh clone needs `npm ci`.
-
-### أوامر عمل `.env` لكل عضو
-
-افتح Terminal داخل فولدر `HAVENLY-API` وعلى فرعك. لو أول مرة تشغّل النسخة،
-شغّل `npm ci` لتثبيت المكتبات الموجودة في `package-lock.json`.
-
-| العضو | الفرع | حساب Atlas |
-| --- | --- | --- |
-| محمد أنور | `dev/mohamed-anwar` | `havenly-anwar` |
-| عبد الحافظ | `dev/abd-hafez-khaled` | `havenly-abd-hafez-khaled` |
-| أحمد سعيد | `dev/ahmed-said` | `havenly-ahmed-said` |
-| علي مختار | `dev/ali-mokhtar` | `havenly-ali-mokhtar` |
-| محمد أحمد | `dev/mohamed-ahmed` | `havenly-mohamed-ahmed` |
-| عمر سعيد | `dev/omar-said` | `havenly-omar-said` |
-
-انسخ البلوك كامل في Bash أو Zsh أو Git Bash. هيختار حسابك من اسم الفرع،
-ويطلب كلمة مرور Atlas بإدخال مخفي. استخدم كلمة مرور الحساب الجديد اللي وصلتك
-بشكل خاص. البلوك بيحافظ على إعداداتك، وبيولّد `JWT_SECRET` محليًا لو ناقص.
-كلمة مرور GitHub أو كلمة مرور الدخول لموقع Atlas مختلفة عن كلمة مرور حساب قاعدة البيانات.
+Use Node.js 22 or later. Work on your own branch. For example, Ali would run:
 
 ```bash
-bash <<'BASH'
-set -e
-git check-ignore -q .env || { echo '.env must be ignored by Git'; exit 1; }
-if git ls-files --error-unmatch .env >/dev/null 2>&1; then
-  echo '.env is tracked: stop and ask the coordinator'; exit 1
-fi
-branch=$(git branch --show-current)
-case "$branch" in
-  dev/mohamed-anwar) HAVENLY_DB_USER=havenly-anwar ;;
-  dev/abd-hafez-khaled|dev/ahmed-said|dev/ali-mokhtar|dev/mohamed-ahmed|dev/omar-said)
-    HAVENLY_DB_USER="havenly-${branch#dev/}" ;;
-  *) echo 'Switch to your assigned dev/... branch first'; exit 1 ;;
-esac
-IFS= read -r -s -p "Atlas password for $HAVENLY_DB_USER: " HAVENLY_DB_PASSWORD </dev/tty
-printf '\n'
-test -n "$HAVENLY_DB_PASSWORD" || { echo 'Empty password: nothing changed'; exit 1; }
-export HAVENLY_DB_USER HAVENLY_DB_PASSWORD
-trap 'unset HAVENLY_DB_PASSWORD HAVENLY_DB_USER' EXIT
+cd ~/HAVENLY-API
+git switch dev/ali-mokhtar
+npm ci
+```
+
+Replace the branch name with yours from the table below. Run `npm ci` when setting
+up a fresh clone or after the lockfile changes.
+
+## Set up your .env file
+
+Run this from the project folder:
+
+```bash
+[ -f .env ] || cp .env.example .env
+nano .env
+```
+
+This creates `.env` if it does not already exist, then opens it for editing.
+You can use `code .env` instead if you prefer VS Code.
+
+Fill in your own database account details:
+
+```dotenv
+PORT=5000
+DB=mongodb+srv://<your-atlas-username>:<url-encoded-password>@havenlycluster.yk1rzmn.mongodb.net/havenly_dev?retryWrites=true&w=majority&authSource=admin
+MONGODB_DB=havenly_dev
+JWT_SECRET=
+CLIENT_ORIGIN=http://localhost:5173
+```
+
+Replace both placeholders in `DB`, including the angle brackets. Use the database
+password shared with you privately. It is not your GitHub password or the password
+you use to sign in to the Atlas website. Special characters in the database
+password must be URL-encoded, for example `@` becomes `%40` and `#` becomes `%23`.
+Do not use an online encoder for a real password.
+
+Keep any other settings you already have. If your file also defines `MONGODB_URI`,
+update it to match `DB` so you do not leave an old connection string behind.
+
+To save in nano, press Ctrl+O, Enter, then Ctrl+X.
+
+Generate your own JWT secret with the command below. It writes the secret straight
+to `.env` and leaves an existing non-empty secret alone:
+
+```bash
 node <<'NODE'
 const fs = require('node:fs');
 const crypto = require('node:crypto');
-const dotenv = require('dotenv');
-if (fs.existsSync('.env') && fs.lstatSync('.env').isSymbolicLink()) {
-  throw new Error('Use a regular .env file');
+const source = fs.readFileSync('.env', 'utf8');
+if (!require('dotenv').parse(source).JWT_SECRET) {
+  const lines = source.split(/\r?\n/).filter(line => !/^\s*(?:export\s+)?JWT_SECRET\s*=/.test(line));
+  lines.push('JWT_SECRET=' + crypto.randomBytes(48).toString('hex'));
+  fs.writeFileSync('.env', lines.join('\n') + '\n');
 }
-const source = fs.existsSync('.env') ? fs.readFileSync('.env', 'utf8')
-  : fs.existsSync('.env.example') ? fs.readFileSync('.env.example', 'utf8') : '';
-const env = dotenv.parse(source);
-const uri = 'mongodb+srv://' + encodeURIComponent(process.env.HAVENLY_DB_USER)
-  + ':' + encodeURIComponent(process.env.HAVENLY_DB_PASSWORD)
-  + '@havenlycluster.yk1rzmn.mongodb.net/havenly_dev?retryWrites=true&w=majority&authSource=admin';
-const updates = { DB: uri, MONGODB_DB: 'havenly_dev' };
-if (Object.hasOwn(env, 'MONGODB_URI')) updates.MONGODB_URI = uri;
-if (!env.JWT_SECRET) updates.JWT_SECRET = crypto.randomBytes(48).toString('hex');
-if (!env.PORT) updates.PORT = '5000';
-if (!env.CLIENT_ORIGIN) updates.CLIENT_ORIGIN = 'http://localhost:5173';
-const seen = new Set();
-const lines = source.split(/\r?\n/).filter((line, i, all) => line || i < all.length - 1)
-  .flatMap(line => {
-    const key = line.match(/^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=/)?.[1];
-    if (!Object.hasOwn(updates, key)) return [line];
-    if (seen.has(key)) return [];
-    seen.add(key);
-    return [key + '=' + JSON.stringify(updates[key])];
-  });
-for (const [key, value] of Object.entries(updates)) {
-  if (!seen.has(key)) lines.push(key + '=' + JSON.stringify(value));
-}
-const temporary = '.env.setup-' + crypto.randomUUID();
-try {
-  fs.writeFileSync(temporary, lines.join(source.includes('\r\n') ? '\r\n' : '\n') + '\n',
-    { mode: 0o600, flag: 'wx' });
-  fs.renameSync(temporary, '.env');
-} finally {
-  if (fs.existsSync(temporary)) fs.unlinkSync(temporary);
-}
-console.log('.env saved privately for ' + process.env.HAVENLY_DB_USER + '. No credentials printed.');
+fs.chmodSync('.env', 0o600);
 NODE
-BASH
 ```
 
-بعدها شغّل:
+Do not share your `.env` file or commit it. `.env.example` is the shared template
+and must stay free of real passwords and secrets.
+
+Check that Git ignores your file:
 
 ```bash
 git check-ignore .env
+```
+
+It should print `.env`.
+
+## Team accounts
+
+| Member | Git branch | Atlas username |
+| --- | --- | --- |
+| Mohamed Anwar | `dev/mohamed-anwar` | `havenly-anwar` |
+| Abd Hafez Khaled | `dev/abd-hafez-khaled` | `havenly-abd-hafez-khaled` |
+| Ahmed Said | `dev/ahmed-said` | `havenly-ahmed-said` |
+| Ali Mokhtar | `dev/ali-mokhtar` | `havenly-ali-mokhtar` |
+| Mohamed Ahmed | `dev/mohamed-ahmed` | `havenly-mohamed-ahmed` |
+| Omar Said | `dev/omar-said` | `havenly-omar-said` |
+
+Each account has read/write access to `havenly_dev` on `HavenlyCluster` only.
+Use your own account. The old accounts without the `havenly-` prefix were deleted.
+
+## Run the backend
+
+```bash
 npm test
 npm start
 ```
 
-سيب السيرفر شغال وافتح Terminal تاني:
+Keep that terminal open. To restart automatically when files change, use
+`npm run dev` instead of `npm start`.
+
+Open another terminal and check the server:
 
 ```bash
 curl -i http://localhost:5000/api/health
 ```
 
-لو غيّرت `PORT` استخدم نفس الرقم في الرابط. المطلوب HTTP 200 والرد
-`{"status":"ok","database":"connected"}`. لو ظهر خطأ مصادقة، راجع كلمة مرور
-حسابك في Atlas؛ متبعتهاش في الجروب أو ترفع `.env` على GitHub.
+Expected result: HTTP 200 with:
 
-الأوامر دي بتعمل الإعداد المحلي فقط؛ نجاح Health هو اللي يؤكد الاتصال.
-اختبار الكتابة والقراءة والحذف متاح في سكربت التسليم المنفصل.
+```json
+{"status":"ok","database":"connected"}
+```
 
-### Setup reference
+If you changed `PORT`, use that port in the URL. Restart the backend after editing
+`.env`; a running process will not reload the file automatically.
 
-1. Create `.env` from `.env.example` only if `.env` does not already exist.
-2. Set `DB` privately to your own Atlas connection string, using your new
-   `havenly-...` account. Use database `havenly_dev` and authentication source
-   `admin`; percent-encode the username and password in a URI.
-3. Set `MONGODB_DB=havenly_dev`, keep your existing `PORT` (default `5000`) and
-   `CLIENT_ORIGIN`, and generate a private random `JWT_SECRET` if it is missing.
-   Do not copy another member's JWT secret.
-4. Run `npm test`, then `npm start`. Keep the server running.
-5. Request `GET http://localhost:5000/api/health`, using the configured port.
-   A successful live database check returns HTTP 200 with
-   `{"status":"ok","database":"connected"}`. An unavailable database returns 503
-   if Express is running; startup can fail before listening when MongoDB cannot connect.
+If authentication fails, check your database username and password. If the port
+is already in use, check whether you already have the backend running. Do not
+post passwords or full connection strings in the group when asking for help.
 
-The separately supplied `havenly-setup.py` asks for passwords with hidden input,
-checks each supplied account with ping/insert/read/delete and verifies cleanup.
-In coordinator mode it configures `.env` only after `havenly-anwar` passes,
-preserves other settings, and starts Express if the port is free. It installs
-nothing. Keep it outside this repository. Run it with `python3 /path/to/havenly-setup.py`.
-Members can run it with `--user THEIR_USERNAME --repo /path/to/HAVENLY-API` for a
-credential check only; this mode does not configure `.env` or start Express.
+## What the .env settings do
 
-`.env` is ignored by Git. Never commit credentials, private keys, authenticated
-connection strings, or handoff archives. Receive account passwords privately.
-Deleted legacy accounts and their old encrypted handoff files must not be used.
+| Setting | Purpose |
+| --- | --- |
+| `PORT` | The local port Express listens on. |
+| `DB` | The private MongoDB connection string for your account. |
+| `MONGODB_DB` | The database the backend uses: `havenly_dev`. |
+| `JWT_SECRET` | A private signing key for the team's authentication implementation. |
+| `CLIENT_ORIGIN` | The frontend origin allowed by the backend's CORS settings. |
 
-## Verified status — 28 November 2026
+The app loads these values through `dotenv` when it starts. Keep configuration
+outside the source code so each person can run the same code with their own
+credentials and local settings.
 
-- Local branch: `dev/mohamed-anwar`; working tree was clean before this README edit.
-- `npm test`: 1 passed, 0 failed. This tests the scaffold, not live Atlas credentials.
-- Atlas `HavenlyCluster`: FREE, IDLE. Network access remains `0.0.0.0/0` unchanged.
-- Six new accounts exist with `readWrite` on `havenly_dev`, scoped to `HavenlyCluster`.
-  All six accounts passed authentication, ping, insert, read, delete and cleanup.
-  Anwar and Omar have saved test IDs; the other four successful results were
-  recovered from the user's terminal transcript after an interrupted run.
-- The coordinator's `.env` uses `havenly-anwar`; the private JWT secret is configured.
-  Express is running on port 5000. The helper recorded HTTP 200 with
-  `{"status":"ok","database":"connected"}`; a separate local request confirmed it.
-- Mohamed Ahmed (`MOHAMED-BON`) and Omar (`omarrsaidd18`) have GitHub Write access.
-  Ali (`3lymokh`), Ahmed (`AhmedElsayedoscar`) and Abd Hafez (`ABDOelmasry6677`)
-  have unexpired pending invitations granting Write; they must accept them.
-- Postman execution is postponed; no passing Postman result is claimed.
+## Current status
 
-`npm run test:integration` requires the separate `havenly_ci` database. Team
-accounts are limited to `havenly_dev`; do not expand permissions or run that
-integration command against the development database.
+Verified on 28 November 2026:
 
-Responsibilities are listed in `TEAM.md`; its older Atlas-pending note predates
-the account verification above. Each member owns their assigned features.
+- `HavenlyCluster` is on the free plan. The existing network access list is unchanged.
+- All six database accounts passed authentication, ping, insert, read, delete and cleanup checks on the coordinator's laptop.
+- The coordinator's backend returned HTTP 200 from `/api/health` using `havenly-anwar`.
+- `npm test` passed: 1 test, 0 failures. This checks the scaffold, not all project features.
+- Postman testing is postponed.
+
+The app currently exposes the database health endpoint. Team feature routes are
+not connected in `app.js` yet. Authentication, properties, dashboard and the
+other assigned features still need to be completed by their owners. See `TEAM.md`
+for responsibilities; its older Atlas-pending note predates the checks above.
+
+The separate handoff helper can check a member's account with
+`python3 /path/to/havenly-setup.py --user THEIR_USERNAME --repo /path/to/HAVENLY-API`.
+That mode tests credentials and read/write access; it does not configure `.env`.
+
+`npm run test:integration` requires a separate `havenly_ci` database. Do not run
+it against `havenly_dev` or expand the team's Atlas permissions to make it pass.
 
 Frontend: https://github.com/mhmdwaelanwr/HAVENLY
