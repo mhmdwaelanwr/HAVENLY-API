@@ -1,4 +1,4 @@
-# Backend tasks
+# Backend tasks (proposed; confirm with instructor)
 
 - Mohamed Anwar: setup, database and integration
 - Abd Hafez: User model, login, register and authentication middleware
@@ -7,6 +7,6 @@
 - Mohamed Ahmed: dashboard CRUD and authorization middleware
 - Omar: property forms, validation and image upload with Mohamed Ahmed
 
-Use your dev branch and merge the latest main before starting. CommonJS (require / module.exports). Use one Property model. Favorites and Compare replace cart; Enquiries replace checkout.
+Use your own dev branch and merge the latest main before starting. Write and understand your own implementation using the course lectures. Use one Property model. Confirm the Favorites/Compare mapping and the CRUD split with the instructor.
 
-Atlas access and the final setup test are pending. Confirm API responsibilities with the instructor.
+Atlas accounts and configuration templates remain available. Source files are intentionally empty; the connection, server and endpoint tests must be implemented and verified again.
