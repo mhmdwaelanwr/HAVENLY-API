@@ -10,7 +10,8 @@ Node.js 22 or later. Clone the repository and switch to your assigned branch.
 git clone https://github.com/mhmdwaelanwr/HAVENLY-API.git
 cd HAVENLY-API
 git switch YOUR_BRANCH
-git merge main
+git fetch origin
+git merge origin/main
 npm ci
 cp -n .env.example .env
 ```
@@ -61,7 +62,7 @@ See [TEAM.md](TEAM.md) for proposed responsibilities, pending instructor approva
 
 ## Current status
 
-The shared starter is in index.js, config/db.js and middlewares/error.middleware.js. The team will implement its own models, controllers, routers and authentication middleware. Mount routers before the 404 handler in index.js. No business feature is implemented by the starter.
+The shared starter uses index.js to start the server, app.js for Express routes and middleware, and config/db.js for the database connection. The team will implement its own models, controllers, routers and authentication middleware. Mount routers before the 404 handler in app.js. No business feature is implemented by the starter.
 
 No additional dependencies or GitHub Actions are needed for this setup. Do not commit secrets or push directly to main.
 

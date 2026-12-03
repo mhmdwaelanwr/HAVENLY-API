@@ -1,7 +1,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { once } = require("node:events");
-const app = require("../index");
+const app = require("../app");
 
 test("API starter without a database connection", async () => {
   const server = app.listen(0, "127.0.0.1");
