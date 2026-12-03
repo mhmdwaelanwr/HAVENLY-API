@@ -1,6 +1,6 @@
 # HAVENLY API
 
-Backend starter for the DEPI project. The starter contains only the Express server and MongoDB connection. Feature source files are intentionally empty so that each member can implement and understand their own work using the course lectures.
+Backend starter for the DEPI real estate project, using Express, Mongoose and CommonJS. Feature source files are intentionally empty for each member to implement using the course lectures.
 
 ## Setup
 
@@ -10,19 +10,41 @@ Node.js 22 or later. Clone the repository and switch to your assigned branch.
 git clone https://github.com/mhmdwaelanwr/HAVENLY-API.git
 cd HAVENLY-API
 git switch YOUR_BRANCH
+git merge main
 npm ci
 cp -n .env.example .env
 ```
 
-Edit your local .env using your own MongoDB credentials. Do not share or commit .env. MongoDB Atlas was already provisioned; use HavenlyCluster and havenly_dev. Credentials were shared privately. See .env.example for the setting names.
+Edit your local .env with your own Atlas credentials. Get your password privately from the team leader. Do not share or commit .env. Use HavenlyCluster and havenly_dev.
 
-## Run
+```dotenv
+PORT=5000
+DB=mongodb+srv://YOUR_USERNAME:URL_ENCODED_PASSWORD@havenlycluster.yk1rzmn.mongodb.net/?retryWrites=true&w=majority
+MONGODB_DB=havenly_dev
+JWT_SECRET=YOUR_LOCAL_SECRET
+CLIENT_ORIGIN=http://localhost:5173
+```
+
+Replace the placeholders locally; URL-encode special characters in the password. Generate a local JWT secret with `openssl rand -hex 32`. The authentication owner will implement token handling.
+
+## Run and test
 
 ```bash
+npm test
 npm run dev
 ```
 
-Expected startup messages: `DB Connected` and `Server running on port 5000`. Set PORT, DB and MONGODB_DB in your local .env first. No HTTP routes are implemented yet.
+Expected startup: `DB Connected` and `Server running on port 5000`. Express starts only after a successful database connection.
+
+In a second terminal:
+
+```bash
+curl -i http://localhost:5000/api/health
+```
+
+Expected HTTP 200 and `{"status":"ok","database":"connected"}`. The root route welcomes the user. The health route returns 503 if the database is unavailable. Import the existing Postman collection when ready to test.
+
+The local unit test checks the disconnected health response, root route, 404 and malformed JSON without Atlas credentials. A real connected health check is still required. Individual account read/write tests remain pending verification.
 
 ## Team
 
@@ -35,12 +57,12 @@ Expected startup messages: `DB Connected` and `Server running on port 5000`. Set
 | Mohamed Ahmed | dev/mohamed-ahmed | havenly-mohamed-ahmed |
 | Omar Said | dev/omar-said | havenly-omar-said |
 
-See TEAM.md for the proposed responsibilities, pending instructor approval.
+See [TEAM.md](TEAM.md) for proposed responsibilities, pending instructor approval.
 
 ## Current status
 
-The folder structure, dependencies, configuration templates and MongoDB Atlas accounts remain in place. The previous expanded implementation and automated tests were removed. The minimal server and database connection are in index.js and config/db.js. The current connection and startup still need to be tested locally. No feature route, including /api/health, is implemented. Previously successful tests apply to the earlier implementation only.
+The shared starter is in index.js, config/db.js and middlewares/error.middleware.js. The team will implement its own models, controllers, routers and authentication middleware. Mount routers before the 404 handler in index.js. No business feature is implemented by the starter.
 
-The Postman collection is a reference for proposed requests, not proof of implementation. Update and test requests after implementing the matching endpoints.
+No additional dependencies or GitHub Actions are needed for this setup. Do not commit secrets or push directly to main.
 
 Frontend: https://github.com/mhmdwaelanwr/HAVENLY
