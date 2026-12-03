@@ -3,6 +3,14 @@ const cors = require("cors");
 const mongoose = require("mongoose");
 const custom_error = require("./middlewares/error.middleware");
 
+const auth_router = require("./routes/auth/auth.routes");
+const property_router = require("./routes/property/property.routes");
+const favorite_router = require("./routes/favorite/favorite.routes");
+const compare_router = require("./routes/compare/compare.routes");
+const recent_router = require("./routes/recent/recent.routes");
+const enquiry_router = require("./routes/enquiry/enquiry.routes");
+const admin_router = require("./routes/admin/admin.routes");
+
 const app = express();
 
 app.use(cors({ origin: process.env.CLIENT_ORIGIN || "http://localhost:5173" }));
@@ -24,6 +32,14 @@ app.get("/api/health", async (req, res) => {
 
   res.status(503).json({ status: "not_ready", database: "disconnected" });
 });
+
+app.use("/api", auth_router);
+app.use("/api/properties", property_router);
+app.use("/api/favorites", favorite_router);
+app.use("/api/compare", compare_router);
+app.use("/api/recently-viewed", recent_router);
+app.use("/api/enquiries", enquiry_router);
+app.use("/api/admin", admin_router);
 
 app.use((req, res) => {
   res.status(404).json({ message: "Route not found" });
