@@ -43,7 +43,7 @@ In a second terminal:
 curl -i http://localhost:5000/api/health
 ```
 
-Expected HTTP 200 and `{"status":"ok","database":"connected"}`. The root route welcomes the user. The health route returns 503 if the database is unavailable. Import the existing Postman collection when ready to test.
+Expected HTTP 200 and `{"status":"ok","database":"connected"}`. The root route welcomes the user. The health route returns 503 if the database is unavailable. Import [postman/HAVENLY.postman_collection.json](postman/HAVENLY.postman_collection.json) into Postman. The shared [Postman workspace](https://go.postman.co/workspace/0c53b1a4-d78e-4d90-8d1e-f19326e6d0c2) contains the same collection. Select HAVENLY Local or use the default baseUrl (http://localhost:5000). Run only the Starter Checks folder (Root, Health Check and Unknown route) to verify startup. The other 23 requests document proposed feature contracts and are expected to fail until their owners implement the routes. Update the tests as response contracts are agreed. Use disposable test accounts and listings only; set testEmail, testPassword, accessToken, propertyId, ownedPropertyId and imageUrl locally without sharing secrets. Dashboard summary and image upload are deferred until their routes exist. Keep the JSON export synchronized with the workspace when routes change.
 
 The local test checks the disconnected health response, root route, registered pending endpoints (501), 404 and malformed JSON without Atlas credentials. A real connected health check is still required. Individual account read/write tests remain pending verification.
 

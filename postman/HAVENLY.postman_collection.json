@@ -1,31 +1,922 @@
 {
   "info": {
-    "name": "HAVENLY Backend",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "name": "HAVENLY API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "HAVENLY DEPI backend, aligned with GitHub main. Run Starter Checks only after local server startup. The other 23 requests are proposed feature contracts; current handlers return 501 until implemented. Test writes and deletes only with disposable accounts and listings. Fill testEmail, testPassword, accessToken, propertyId, ownedPropertyId and imageUrl locally; never share credentials. Dashboard summary and image upload are deferred until matching routes exist."
   },
   "variable": [
     {
       "key": "baseUrl",
       "value": "http://localhost:5000"
+    },
+    {
+      "key": "propertyId",
+      "value": ""
+    },
+    {
+      "key": "ownedPropertyId",
+      "value": ""
+    },
+    {
+      "key": "imageUrl",
+      "value": ""
+    },
+    {
+      "key": "testEmail",
+      "value": ""
+    },
+    {
+      "key": "testPassword",
+      "value": ""
+    },
+    {
+      "key": "accessToken",
+      "value": ""
     }
   ],
   "item": [
     {
-      "name": "Health check",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/health"
-      },
-      "event": [
+      "name": "Authentication",
+      "description": "Owner: Abd-hafez Khalid. Reserved for agreed and implemented endpoints.",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('API and database ready', () => pm.response.to.have.status(200));",
-              "pm.test('Database connected', () => pm.expect(pm.response.json().database).to.eql('connected'));"
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/register",
+            "description": "Planned feature; currently returns 501. Use disposable test data only. ",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"HAVENLY Test\",\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"{{testPassword}}\",\n  \"phone\": \"01000000000\",\n  \"role\": \"member\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test('Token returned', () => pm.expect(pm.response.json().token).to.be.a('string').and.not.empty);",
+                  "pm.test('Public user', () => { const u = pm.response.json().user; pm.expect(u).to.be.an('object'); pm.expect(u).not.to.have.property('password'); pm.expect(u).not.to.have.property('passwordHash'); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/login",
+            "description": "Planned feature; currently returns 501. Use disposable test data only. Copy the token to local accessToken; never share it.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test('Token returned', () => pm.expect(pm.response.json().token).to.be.a('string').and.not.empty);",
+                  "pm.test('Public user', () => { const u = pm.response.json().user; pm.expect(u).to.be.an('object'); pm.expect(u).not.to.have.property('password'); pm.expect(u).not.to.have.property('passwordHash'); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Get profile",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/users/me",
+            "description": "Planned feature; currently returns 501. Use disposable test data only. ",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
             ]
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test('Public profile', () => { const b = pm.response.json(); const u = b.user || b; pm.expect(u).to.be.an('object'); pm.expect(u).not.to.have.property('password'); pm.expect(u).not.to.have.property('passwordHash'); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Update profile",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/users/me",
+            "description": "Planned feature; currently returns 501. Use disposable test data only. ",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"HAVENLY Test Updated\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test('Public profile', () => { const b = pm.response.json(); const u = b.user || b; pm.expect(u).to.be.an('object'); pm.expect(u).not.to.have.property('password'); pm.expect(u).not.to.have.property('passwordHash'); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Properties",
+      "description": "Owner: Ahmed Sayed. Reserved for agreed and implemented endpoints.",
+      "item": [
+        {
+          "name": "List properties",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/properties",
+            "description": "Planned feature; currently returns 501. Use disposable test data only. Filters: purpose, type, location, minPrice, maxPrice, bedrooms, bathrooms, sortBy, featured.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test('data is an array', () => pm.expect(pm.response.json().data).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Get property details",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/properties/{{propertyId}}",
+            "description": "Planned feature; currently returns 501. Use disposable test data only. ",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test('data is an object', () => pm.expect(pm.response.json().data).to.be.an('object'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Favorites & Compare",
+      "description": "Owner: Ali Mohamed. Reserved for agreed and implemented endpoints.",
+      "item": [
+        {
+          "name": "List favorites",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/favorites",
+            "description": "Planned feature; currently returns 501. Use disposable test data only. ",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Add to favorites",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/favorites",
+            "description": "Planned feature; currently returns 501. Use disposable test data only. ",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"propertyId\": \"{{propertyId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Remove from favorites",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/favorites/{{propertyId}}",
+            "description": "Planned feature; currently returns 501. Use disposable test data only. ",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "List compare",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/compare",
+            "description": "Planned feature; currently returns 501. Use disposable test data only. ",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Add to compare",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/compare",
+            "description": "Planned feature; currently returns 501. Use disposable test data only. ",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"propertyId\": \"{{propertyId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Remove from compare",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/compare/{{propertyId}}",
+            "description": "Planned feature; currently returns 501. Use disposable test data only. ",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Clear compare",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/compare",
+            "description": "Planned feature; currently returns 501. Only use disposable test accounts.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Recently Viewed & Enquiries",
+      "description": "Owner: Ali Mohamed. Reserved for agreed and implemented endpoints.",
+      "item": [
+        {
+          "name": "List recently viewed",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/recently-viewed",
+            "description": "Planned feature; currently returns 501. Use disposable test data only. ",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Record property view",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/recently-viewed",
+            "description": "Planned feature; currently returns 501. Use disposable test data only. ",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"propertyId\": \"{{propertyId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Send enquiry",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/enquiries",
+            "description": "Planned feature; currently returns 501. Use disposable test data only. ",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"propertyId\": \"{{propertyId}}\",\n  \"fullName\": \"HAVENLY Test\",\n  \"email\": \"{{testEmail}}\",\n  \"phone\": \"01000000000\",\n  \"message\": \"Disposable test enquiry\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Clear recently viewed",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/recently-viewed",
+            "description": "Planned feature; currently returns 501. Only use disposable test accounts.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Remove recently viewed",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/recently-viewed/{{propertyId}}",
+            "description": "Planned feature; currently returns 501. Only use disposable test accounts.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Property Management",
+      "description": "Owner: Omar Sayed. Reserved for agreed and implemented endpoints.",
+      "item": [
+        {
+          "name": "Create property",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/admin/properties",
+            "description": "Planned feature; currently returns 501. Owner/admin test account only; use a disposable test listing, never real data.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"DEPI test apartment\",\n  \"location\": \"Cairo\",\n  \"purpose\": \"buy\",\n  \"type\": \"Apartment\",\n  \"price\": 3500000,\n  \"bedrooms\": 2,\n  \"bathrooms\": 2,\n  \"area\": 120,\n  \"description\": \"Disposable test listing\",\n  \"status\": \"Draft\",\n  \"featured\": false,\n  \"image\": \"{{imageUrl}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Update property",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/admin/properties/{{ownedPropertyId}}",
+            "description": "Planned feature; currently returns 501. Owner/admin test account only; use a disposable test listing, never real data.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"DEPI test apartment updated\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "description": "Owner: Mohamed Ahmed. Reserved for agreed and implemented endpoints.",
+      "item": [
+        {
+          "name": "My listings",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin/properties",
+            "description": "Planned feature; currently returns 501. Owner/admin test account only; use a disposable test listing, never real data.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Get own listing for editing",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin/properties/{{ownedPropertyId}}",
+            "description": "Planned feature; currently returns 501. Owner/admin test account only; use a disposable test listing, never real data.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Delete test property",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/admin/properties/{{ownedPropertyId}}",
+            "description": "Planned feature; currently returns 501. Owner/admin test account only; use a disposable test listing, never real data.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Starter Checks",
+      "description": "Run only this folder for starter verification after local server startup.",
+      "item": [
+        {
+          "name": "Root",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Server responds', () => pm.response.to.have.status(200));",
+                  "pm.test('Welcome message', () => pm.expect(pm.response.text()).to.eql('Welcome to HAVENLY API'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Unknown route",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/missing",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Unknown route returns 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Error message', () => pm.expect(pm.response.json().message).to.eql('Route not found'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/health",
+            "description": "Run after starting Express with working Atlas credentials.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('API ready', () => pm.response.to.have.status(200));",
+                  "pm.test('Database connected', () => { const b = pm.response.json(); pm.expect(b.status).to.eql('ok'); pm.expect(b.database).to.eql('connected'); });"
+                ]
+              }
+            }
+          ],
+          "response": []
         }
       ]
     }
