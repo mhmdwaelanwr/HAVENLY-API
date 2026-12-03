@@ -18,6 +18,38 @@ test("API starter without a database connection", async () => {
     const home = await fetch(url + "/");
     assert.equal(home.status, 200);
 
+    const routes = [
+      ["POST","/api/auth/register"],
+      ["POST","/api/auth/login"],
+      ["GET","/api/users/me"],
+      ["PATCH","/api/users/me"],
+      ["GET","/api/properties"],
+      ["GET","/api/properties/507f1f77bcf86cd799439011"],
+      ["GET","/api/favorites"],
+      ["POST","/api/favorites"],
+      ["DELETE","/api/favorites/507f1f77bcf86cd799439011"],
+      ["GET","/api/compare"],
+      ["POST","/api/compare"],
+      ["DELETE","/api/compare"],
+      ["DELETE","/api/compare/507f1f77bcf86cd799439011"],
+      ["GET","/api/recently-viewed"],
+      ["POST","/api/recently-viewed"],
+      ["DELETE","/api/recently-viewed"],
+      ["DELETE","/api/recently-viewed/507f1f77bcf86cd799439011"],
+      ["POST","/api/enquiries"],
+      ["GET","/api/admin/properties"],
+      ["GET","/api/admin/properties/507f1f77bcf86cd799439011"],
+      ["POST","/api/admin/properties"],
+      ["PATCH","/api/admin/properties/507f1f77bcf86cd799439011"],
+      ["DELETE","/api/admin/properties/507f1f77bcf86cd799439011"],
+    ];
+
+    for (const [method, path] of routes) {
+      const response = await fetch(url + path, { method });
+      assert.equal(response.status, 501);
+      assert.deepEqual(await response.json(), { message: "Feature not implemented" });
+    }
+
     const missing = await fetch(url + "/api/missing");
     assert.equal(missing.status, 404);
 
