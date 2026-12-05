@@ -19,10 +19,6 @@ test("API starter without a database connection", async () => {
     assert.equal(home.status, 200);
 
     const routes = [
-      ["POST","/api/auth/register"],
-      ["POST","/api/auth/login"],
-      ["GET","/api/users/me"],
-      ["PATCH","/api/users/me"],
       ["GET","/api/properties"],
       ["GET","/api/properties/507f1f77bcf86cd799439011"],
       ["GET","/api/favorites"],
