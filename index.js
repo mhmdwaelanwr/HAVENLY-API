@@ -1,23 +1,21 @@
-const express = require("express");
 require("dotenv").config();
-
+const app = require("./app");
 const { db_connection } = require("./config/db");
-const propertyRoutes = require("./routes/property/property.routes");
 
-const app = express();
-const port = process.env.PORT || 5000;
-
-app.use(express.json());
-
-// Property Routes
-app.use("/api/properties", propertyRoutes);
+const port = Number(process.env.PORT || 5000);
 
 db_connection()
   .then(() => {
-    app.listen(port, () => {
+    const server = app.listen(port, () => {
       console.log(`Server running on port ${port}`);
     });
+
+    server.on("error", () => {
+      console.log("Server failed to start. Check PORT.");
+      process.exit(1);
+    });
   })
-  .catch((error) => {
-    console.log("Database connection failed:", error.message);
+  .catch(() => {
+    console.log("Database connection failed. Check DB and Atlas access.");
+    process.exit(1);
   });
