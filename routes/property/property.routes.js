@@ -10,15 +10,14 @@ const {
   uploadImages,
 } = require("../../controllers/property/upload.controller");
 
-const upload = require("../../middleware/upload");
+const upload = require("../../middlewares/upload");
 
-// Get all properties
+
 router.get("/", getProperties);
 
-// Upload property images to Cloudinary
+
 router.post("/upload", upload.array("images", 10), uploadImages);
 
-// Get property by ID
 router.get("/:id", getPropertyById);
 
 module.exports = router;
