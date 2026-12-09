@@ -14,7 +14,7 @@ const {
   updatePropertyImages,
 } = require("../../controllers/property/upload.controller");
 
-const upload = require("../../middlewares/upload");
+const upload = require("../../middlewares/multer.middleware");
 
 const handleUpload = (req, res, next) => {
   upload.array("images", 10)(req, res, (err) => {
