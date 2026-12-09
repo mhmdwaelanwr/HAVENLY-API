@@ -1,19 +1,10 @@
 const mongoose = require("mongoose");
-const cloudinary = require("../../config/cloudinary");
+const uploadImage = require("../../services/cloudinary/upload_image.service");
 const Property = require("../../models/property/property.model");
 
-const uploadFileToCloudinary = (fileBuffer) => {
-  return new Promise((resolve, reject) => {
-    const stream = cloudinary.uploader.upload_stream(
-      { folder: "havenly/properties" },
-      (error, result) => {
-        if (error) return reject(error);
-        resolve(result.secure_url);
-      }
-    );
-
-    stream.end(fileBuffer);
-  });
+const uploadFileToCloudinary = async (fileBuffer) => {
+  const image = await uploadImage(fileBuffer, "havenly/properties");
+  return image.image_url;
 };
 
 // Upload images to Cloudinary

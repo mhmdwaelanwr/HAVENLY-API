@@ -105,3 +105,7 @@ See [TEAM.md](TEAM.md) for the instructor's updated responsibilities.
 index.js connects to MongoDB before starting Express. Property browsing, enquiries and admin routes in this checkout currently return 501. Do not commit .env or push directly to main.
 
 Frontend: https://github.com/mhmdwaelanwr/HAVENLY
+
+## Image services
+
+Configure CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET in your local .env. Image upload uses Multer memory storage and Cloudinary services. Upload endpoints require security review before public deployment. Never commit credentials.
