@@ -1,11 +1,9 @@
 const express = require("express");
 const auth = require("../../middlewares/auth.middleware");
-const {
-  register,
-  login,
-  getMe,
-  updateMe,
-} = require("../../controllers/user/user.controller");
+const register = require("../../controllers/auth/register.controller");
+const login = require("../../controllers/auth/login.controller");
+const getMe = require("../../controllers/user/get_profile.controller");
+const updateMe = require("../../controllers/user/update_profile.controller");
 
 const auth_router = express.Router();
 
