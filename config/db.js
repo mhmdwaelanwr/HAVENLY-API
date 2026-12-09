@@ -1,7 +1,11 @@
 const dns = require("dns");
 const mongoose = require("mongoose");
 
+let pendingConnection = null;
+
 const db_connection = async () => {
+  if (mongoose.connection.readyState === 1) return mongoose.connection;
+  if (pendingConnection) return pendingConnection;
   const db = process.env.DB || process.env.MONGODB_URI;
   if (!db) throw new Error("DB is required");
 
@@ -13,11 +17,17 @@ const db_connection = async () => {
     dns.setServers(["8.8.8.8", "1.1.1.1"]);
   }
 
-  await mongoose.connect(db, {
+  pendingConnection = mongoose.connect(db, {
+    maxPoolSize: 5,
     dbName: process.env.MONGODB_DB || "havenly_dev",
     serverSelectionTimeoutMS: 10000,
+  }).then(() => {
+    console.log("DB Connected");
+    return mongoose.connection;
+  }).finally(() => {
+    pendingConnection = null;
   });
-  console.log("DB Connected");
+  return pendingConnection;
 };
 
 module.exports = { db_connection };
