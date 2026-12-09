@@ -2,7 +2,7 @@ const express = require("express");
 const auth = require("../../middlewares/auth.middleware");
 const { parsePropertyId, requirePublished } = require("../../middlewares/savedProperty.middleware");
 const controller = require("../../controllers/favorite/favorite.controller");
-const createFavoriteRateLimit = require("../../middlewares/favoriteRateLimit");
+const createFavoriteRateLimit = require("../../middlewares/rateLimit.middleware");
 
 const router = express.Router();
 router.use(auth, createFavoriteRateLimit());
