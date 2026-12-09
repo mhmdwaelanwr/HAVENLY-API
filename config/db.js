@@ -1,8 +1,17 @@
+const dns = require("dns");
 const mongoose = require("mongoose");
 
 const db_connection = async () => {
   const db = process.env.DB || process.env.MONGODB_URI;
   if (!db) throw new Error("DB is required");
+
+  // Node's c-ares resolver defaults to loopback on some Windows setups, causing querySrv ECONNREFUSED.
+  if (
+    db.startsWith("mongodb+srv://") &&
+    dns.getServers().every((server) => server === "127.0.0.1" || server === "::1")
+  ) {
+    dns.setServers(["8.8.8.8", "1.1.1.1"]);
+  }
 
   await mongoose.connect(db, {
     dbName: process.env.MONGODB_DB || "havenly_dev",

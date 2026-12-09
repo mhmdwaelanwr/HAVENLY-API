@@ -15,7 +15,7 @@ db_connection()
       process.exit(1);
     });
   })
-  .catch(() => {
-    console.log("Database connection failed. Check DB and Atlas access.");
+  .catch((err) => {
+    console.log("Database connection failed. Check DB and Atlas access.", err?.message || err);
     process.exit(1);
   });

@@ -1,9 +1,37 @@
 const express = require("express");
-const notImplemented = require("../../utils/notImplemented");
+const router = express.Router();
 
-const property_router = express.Router();
+const {
+  getProperties,
+} = require("../../controllers/property/property.controller");
 
-property_router.get("/", notImplemented);
-property_router.get("/:id", notImplemented);
+const {
+  getPropertyById,
+} = require("../../controllers/property/getPropertyById.controller");
 
-module.exports = property_router;
+const {
+  uploadImages,
+  updatePropertyImages,
+} = require("../../controllers/property/upload.controller");
+
+const upload = require("../../middlewares/upload");
+
+const handleUpload = (req, res, next) => {
+  upload.array("images", 10)(req, res, (err) => {
+    if (err) {
+      err.status = 400;
+      return next(err);
+    }
+    next();
+  });
+};
+
+router.get("/", getProperties);
+
+router.post("/upload", handleUpload, uploadImages);
+
+router.get("/:id", getPropertyById);
+
+router.patch("/:id/images", handleUpload, updatePropertyImages);
+
+module.exports = router;
