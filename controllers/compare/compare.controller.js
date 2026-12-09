@@ -5,7 +5,6 @@ const COMPARE_LIMIT = 3;
 
 async function addToCompare(req, res) {
   const id = req.propertyId;
-  // Decide and append within one database update, even for simultaneous requests.
   const current = { $ifNull: ["$properties", []] };
   const properties = {
     $cond: [

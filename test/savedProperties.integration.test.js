@@ -2,7 +2,6 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { once } = require("node:events");
 
-// Supply a dedicated, disposable test DB. Never drop a database or clear another member's list.
 test("saved-property HTTP contract on MongoDB", { skip: !process.env.HAVENLY_TEST_URI }, async t => {
   const mongoose = require("mongoose");
   const app = require("../app");
