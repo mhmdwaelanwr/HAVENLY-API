@@ -1,12 +1,15 @@
-# Backend tasks (proposed; confirm with instructor)
+# Backend responsibilities — instructor's updated assignment
 
-- Mohamed Anwar: setup, database and integration
-- Abd Hafez: User model, login, register and authentication middleware
-- Ahmed: Property model, get all, get single and filters
-- Ali: Favorites, Compare, Recently Viewed and Enquiries
-- Mohamed Ahmed: dashboard CRUD and authorization middleware
-- Omar: property forms, validation and image upload with Mohamed Ahmed
+| Member | Branch | Tasks |
+| --- | --- | --- |
+| Mohamed Anwar | dev/mohamed-anwar | Shared setup, register, login, update profile, authentication middleware, frontend-only CORS without cookies |
+| Abd Hafez Khaled | dev/abd-hafez-khaled | Enquiry model, create enquiry, owner enquiries, admin enquiries, update enquiry status, enquiry rate limiting |
+| Mohamed Ahmed | dev/mohamed-ahmed | Dashboard statistics, all users, single user, update user status, my listings, user management routes |
+| Ali Mokhtar | dev/ali-mokhtar | Favorite model, add/remove/get favorites, compare, recently viewed, saved routes, favorite rate limiting |
+| Ahmed Said | dev/ahmed-said | Property listing/detail and pagination for get all |
+| Omar Said | dev/omar-said | Property mutation ownership: only the owner may edit/delete their properties |
 
-Use your own dev branch and fetch and merge the latest origin/main before starting. Write and understand your own implementation using the course lectures. Use one Property model. Confirm the Favorites/Compare mapping and the CRUD split with the instructor.
+Ahmed and Omar's latest requirements supplement their existing property work. Coordinate shared models and authorization before changing contracts. Each member implements and understands their own assigned work.
 
-Atlas accounts and configuration templates remain available. The shared starter includes the server, database connection, health route, CORS and error handling. Feature controllers, models and authentication middleware remain empty. The shared routers are mounted in app.js and return 501 until their assigned owners replace notImplemented with real controllers. Follow the proposed API contract in README.md. Verify local startup before implementing and testing feature endpoints.
+## Workflow
+Fetch origin, switch to your assigned branch, merge origin/main, run npm ci and npm run setup. Configure your private Atlas URI, then run npm test and npm run dev. Open a pull request for review; do not force-push or commit secrets. A 501 route is unfinished, not a successful implementation.
