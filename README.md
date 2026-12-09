@@ -23,7 +23,7 @@ git switch YOUR_BRANCH
 git fetch origin
 git merge origin/main
 npm ci
-cp -n .env.example .env
+npm run setup
 ```
 
 Edit your local .env with your own Atlas credentials. Get your password privately from the team leader. Do not share or commit .env. Use HavenlyCluster and havenly_dev.
@@ -36,7 +36,7 @@ JWT_SECRET=YOUR_LOCAL_SECRET
 CLIENT_ORIGIN=http://localhost:5173
 ```
 
-Replace the placeholders locally; URL-encode special characters in the password. Generate a local JWT secret with `openssl rand -hex 32`. The authentication owner will implement token handling.
+Replace the placeholders locally; URL-encode special characters in the password. The setup script generates a local JWT secret for a new .env and never overwrites an existing file.
 
 ## Run and test
 
@@ -53,7 +53,7 @@ In a second terminal:
 curl -i http://localhost:5000/api/health
 ```
 
-Expected HTTP 200 and `{"status":"ok","database":"connected"}`. The root route welcomes the user. The health route returns 503 if the database is unavailable. Import [postman/HAVENLY.postman_collection.json](postman/HAVENLY.postman_collection.json) into Postman. The shared [Postman workspace](https://go.postman.co/workspace/0c53b1a4-d78e-4d90-8d1e-f19326e6d0c2) contains the same collection. Select HAVENLY Local or use the default baseUrl (http://localhost:5000). Run Starter Checks for connectivity. Use the Saved Properties collection described above for Ali's endpoints. Set tokens and credentials locally.
+Expected HTTP 200 and `{"status":"ok","database":"connected"}`. The root route welcomes the user. The health route returns 503 if the database is unavailable. Import [postman/HAVENLY.postman_collection.json](postman/HAVENLY.postman_collection.json) into Postman. The shared [Postman workspace](https://go.postman.co/workspace/0c53b1a4-d78e-4d90-8d1e-f19326e6d0c2) contains the same collection. Import `postman/HAVENLY.local.postman_environment.json` if you need a local environment template. Select HAVENLY Local or use the default baseUrl (http://localhost:5000). Run Starter Checks for connectivity. Use the Saved Properties collection described above for Ali's endpoints. Set tokens and credentials locally.
 
 ## API routes
 
@@ -62,9 +62,9 @@ The table includes the team's full API contract. Authentication and saved-list h
 | Method | Path | Owner |
 | --- | --- | --- |
 | GET | /api/health | Anwar |
-| POST | /api/auth/register | Abd Hafez |
-| POST | /api/auth/login | Abd Hafez |
-| GET, PATCH | /api/users/me | Abd Hafez |
+| POST | /api/auth/register | Anwar |
+| POST | /api/auth/login | Anwar |
+| GET, PATCH | /api/users/me | Anwar |
 | GET | /api/properties | Ahmed |
 | GET | /api/properties/:id | Ahmed |
 | GET, POST | /api/favorites | Ali |
@@ -73,7 +73,7 @@ The table includes the team's full API contract. Authentication and saved-list h
 | DELETE | /api/compare/:propertyId | Ali |
 | GET, POST, DELETE | /api/recently-viewed | Ali |
 | DELETE | /api/recently-viewed/:propertyId | Ali |
-| POST | /api/enquiries | Ali |
+| POST | /api/enquiries | Abd Hafez |
 | GET, POST | /api/admin/properties | Mohamed Ahmed / Omar |
 | GET, PATCH, DELETE | /api/admin/properties/:id | Mohamed Ahmed / Omar |
 
@@ -98,7 +98,7 @@ Image upload is not implemented. Omar and Mohamed Ahmed must agree on image stor
 | Mohamed Ahmed | dev/mohamed-ahmed | havenly-mohamed-ahmed |
 | Omar Said | dev/omar-said | havenly-omar-said |
 
-See [TEAM.md](TEAM.md) for proposed responsibilities, pending instructor approval.
+See [TEAM.md](TEAM.md) for the instructor's updated responsibilities.
 
 ## Current status
 
