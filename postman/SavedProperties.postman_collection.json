@@ -1,0 +1,439 @@
+{
+  "info": {
+    "name": "HAVENLY – Ali Mokhtar – Saved Properties",
+    "description": "Use a disposable member account and published listing. Set accessToken and propertyId locally. Clear requests affect the current test account. Favorites accept 30 requests per minute per authenticated user per server process.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "propertyId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Favorites",
+      "item": [
+        {
+          "name": "Save property",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/favorites",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"propertyId\":\"{{propertyId}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Repeat save",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/favorites",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"propertyId\":\"{{propertyId}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read Favorites",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/favorites"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Array of properties\", () => pm.expect(pm.response.json().data).to.be.an(\"array\"));",
+                  "pm.test(\"No duplicate IDs\", () => { const ids = pm.response.json().data.map(p => p.id); pm.expect(new Set(ids).size).to.equal(ids.length); });",
+                  "pm.test(\"Contains the saved listing\", () => pm.expect(pm.response.json().data.map(p => p.id)).to.include(pm.variables.get(\"propertyId\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove property",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/favorites/{{propertyId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify removal",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/favorites"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Property removed\", () => pm.expect(pm.response.json().data.map(p => p.id)).not.to.include(pm.variables.get(\"propertyId\")));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Compare",
+      "item": [
+        {
+          "name": "Save property",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/compare",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"propertyId\":\"{{propertyId}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Repeat save",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/compare",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"propertyId\":\"{{propertyId}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read Compare",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/compare"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Array of properties\", () => pm.expect(pm.response.json().data).to.be.an(\"array\"));",
+                  "pm.test(\"No duplicate IDs\", () => { const ids = pm.response.json().data.map(p => p.id); pm.expect(new Set(ids).size).to.equal(ids.length); });",
+                  "pm.test(\"At most 3 properties\", () => pm.expect(pm.response.json().data.length).to.be.at.most(3));",
+                  "pm.test(\"Contains the saved listing\", () => pm.expect(pm.response.json().data.map(p => p.id)).to.include(pm.variables.get(\"propertyId\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove property",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/compare/{{propertyId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify removal",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/compare"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Property removed\", () => pm.expect(pm.response.json().data.map(p => p.id)).not.to.include(pm.variables.get(\"propertyId\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Clear Compare",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/compare"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Recently viewed",
+      "item": [
+        {
+          "name": "Save property",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/recently-viewed",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"propertyId\":\"{{propertyId}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Repeat save",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/recently-viewed",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"propertyId\":\"{{propertyId}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read Recently viewed",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/recently-viewed"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Array of properties\", () => pm.expect(pm.response.json().data).to.be.an(\"array\"));",
+                  "pm.test(\"No duplicate IDs\", () => { const ids = pm.response.json().data.map(p => p.id); pm.expect(new Set(ids).size).to.equal(ids.length); });",
+                  "pm.test(\"At most 10 properties\", () => pm.expect(pm.response.json().data.length).to.be.at.most(10));",
+                  "pm.test(\"Contains the saved listing\", () => pm.expect(pm.response.json().data.map(p => p.id)).to.include(pm.variables.get(\"propertyId\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove property",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/recently-viewed/{{propertyId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify removal",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/recently-viewed"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Property removed\", () => pm.expect(pm.response.json().data.map(p => p.id)).not.to.include(pm.variables.get(\"propertyId\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Clear Recently viewed",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/recently-viewed"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

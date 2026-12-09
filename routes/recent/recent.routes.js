@@ -1,11 +1,14 @@
 const express = require("express");
-const notImplemented = require("../../utils/notImplemented");
+const auth = require("../../middlewares/auth.middleware");
+const { parsePropertyId, requirePublished } = require("../../middlewares/savedProperty.middleware");
+const controller = require("../../controllers/recent/recent.controller");
 
-const recent_router = express.Router();
+const router = express.Router();
+router.use(auth);
 
-recent_router.get("/", notImplemented);
-recent_router.post("/", notImplemented);
-recent_router.delete("/", notImplemented);
-recent_router.delete("/:propertyId", notImplemented);
+router.get("/", controller.getRecent);
+router.post("/", parsePropertyId, requirePublished, controller.recordView);
+router.delete("/", controller.clearRecent);
+router.delete("/:propertyId", parsePropertyId, controller.removeRecent);
 
-module.exports = recent_router;
+module.exports = router;

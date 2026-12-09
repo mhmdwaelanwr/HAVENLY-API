@@ -259,7 +259,7 @@
           "request": {
             "method": "GET",
             "url": "{{baseUrl}}/api/favorites",
-            "description": "Planned feature; currently returns 501. Use disposable test data only. ",
+            "description": "Uses the signed-in member's saved properties. Use a disposable test account.",
             "auth": {
               "type": "noauth"
             },
@@ -276,7 +276,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Array of properties\", () => pm.expect(pm.response.json().data).to.be.an(\"array\"));"
                 ]
               }
             }
@@ -288,7 +289,7 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/api/favorites",
-            "description": "Planned feature; currently returns 501. Use disposable test data only. ",
+            "description": "Uses the signed-in member's saved properties. Use a disposable test account.",
             "auth": {
               "type": "noauth"
             },
@@ -318,7 +319,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
                 ]
               }
             }
@@ -330,7 +331,7 @@
           "request": {
             "method": "DELETE",
             "url": "{{baseUrl}}/api/favorites/{{propertyId}}",
-            "description": "Planned feature; currently returns 501. Use disposable test data only. ",
+            "description": "Uses the signed-in member's saved properties. Use a disposable test account.",
             "auth": {
               "type": "noauth"
             },
@@ -347,7 +348,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
                 ]
               }
             }
@@ -359,7 +360,7 @@
           "request": {
             "method": "GET",
             "url": "{{baseUrl}}/api/compare",
-            "description": "Planned feature; currently returns 501. Use disposable test data only. ",
+            "description": "Uses the signed-in member's saved properties. Use a disposable test account.",
             "auth": {
               "type": "noauth"
             },
@@ -376,7 +377,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Array of properties\", () => pm.expect(pm.response.json().data).to.be.an(\"array\"));"
                 ]
               }
             }
@@ -388,7 +390,7 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/api/compare",
-            "description": "Planned feature; currently returns 501. Use disposable test data only. ",
+            "description": "Uses the signed-in member's saved properties. Use a disposable test account.",
             "auth": {
               "type": "noauth"
             },
@@ -418,7 +420,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
                 ]
               }
             }
@@ -430,7 +432,7 @@
           "request": {
             "method": "DELETE",
             "url": "{{baseUrl}}/api/compare/{{propertyId}}",
-            "description": "Planned feature; currently returns 501. Use disposable test data only. ",
+            "description": "Uses the signed-in member's saved properties. Use a disposable test account.",
             "auth": {
               "type": "noauth"
             },
@@ -447,7 +449,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
                 ]
               }
             }
@@ -459,7 +461,7 @@
           "request": {
             "method": "DELETE",
             "url": "{{baseUrl}}/api/compare",
-            "description": "Planned feature; currently returns 501. Only use disposable test accounts.",
+            "description": "Uses the signed-in member's saved properties. Use a disposable test account.",
             "auth": {
               "type": "noauth"
             },
@@ -476,7 +478,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
                 ]
               }
             }
@@ -494,7 +496,7 @@
           "request": {
             "method": "GET",
             "url": "{{baseUrl}}/api/recently-viewed",
-            "description": "Planned feature; currently returns 501. Use disposable test data only. ",
+            "description": "Uses the signed-in member's saved properties. Use a disposable test account.",
             "auth": {
               "type": "noauth"
             },
@@ -511,7 +513,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Array of properties\", () => pm.expect(pm.response.json().data).to.be.an(\"array\"));"
                 ]
               }
             }
@@ -523,7 +526,7 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/api/recently-viewed",
-            "description": "Planned feature; currently returns 501. Use disposable test data only. ",
+            "description": "Uses the signed-in member's saved properties. Use a disposable test account.",
             "auth": {
               "type": "noauth"
             },
@@ -553,7 +556,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
                 ]
               }
             }
@@ -603,7 +606,7 @@
           "request": {
             "method": "DELETE",
             "url": "{{baseUrl}}/api/recently-viewed",
-            "description": "Planned feature; currently returns 501. Only use disposable test accounts.",
+            "description": "Uses the signed-in member's saved properties. Use a disposable test account.",
             "auth": {
               "type": "noauth"
             },
@@ -620,7 +623,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
                 ]
               }
             }
@@ -632,7 +635,7 @@
           "request": {
             "method": "DELETE",
             "url": "{{baseUrl}}/api/recently-viewed/{{propertyId}}",
-            "description": "Planned feature; currently returns 501. Only use disposable test accounts.",
+            "description": "Uses the signed-in member's saved properties. Use a disposable test account.",
             "auth": {
               "type": "noauth"
             },
@@ -649,7 +652,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
                 ]
               }
             }

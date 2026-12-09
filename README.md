@@ -1,6 +1,16 @@
 # HAVENLY API
 
-Backend starter for the DEPI real estate project, using Express, Mongoose and CommonJS. Shared router files define the planned endpoints. Models, feature controllers and authentication middleware are intentionally empty for their owners to implement.
+Node.js backend for the DEPI real estate project, using Express, Mongoose and CommonJS.
+
+## Saved properties (Ali Mokhtar)
+
+This checkout implements all 11 favorites, compare and recently-viewed endpoints in the table below. Authentication uses the team's Auth branch implementation, and saved lists use the team's Property model.
+
+Send a Bearer token from `POST /api/auth/login`. A list GET returns `{ "data": [...] }` with public, published properties in saved order. A successful POST or DELETE returns 204. A malformed propertyId returns 400, an unavailable or draft listing on POST returns 404, and a fourth distinct compare entry returns 409. Posting a view moves that listing to the front of the ten-entry history. Repeating a favorite or compare addition keeps a single entry.
+
+All favorites requests share a quota of 30 per authenticated member per minute on each server process. Excess requests return 429 with Retry-After. Import `postman/SavedProperties.postman_collection.json` for the feature checks. Set baseUrl, accessToken and propertyId locally and use a disposable member with an empty compare list.
+
+For the HTTP integration test, set `HAVENLY_TEST_URI` to a disposable MongoDB database and run `npm test`. Without that variable the connected test is skipped.
 
 ## Setup
 
@@ -43,13 +53,11 @@ In a second terminal:
 curl -i http://localhost:5000/api/health
 ```
 
-Expected HTTP 200 and `{"status":"ok","database":"connected"}`. The root route welcomes the user. The health route returns 503 if the database is unavailable. Import [postman/HAVENLY.postman_collection.json](postman/HAVENLY.postman_collection.json) into Postman. The shared [Postman workspace](https://go.postman.co/workspace/0c53b1a4-d78e-4d90-8d1e-f19326e6d0c2) contains the same collection. Select HAVENLY Local or use the default baseUrl (http://localhost:5000). Run only the Starter Checks folder (Root, Health Check and Unknown route) to verify startup. The other 23 requests document proposed feature contracts and are expected to fail until their owners implement the routes. Update the tests as response contracts are agreed. Use disposable test accounts and listings only; set testEmail, testPassword, accessToken, propertyId, ownedPropertyId and imageUrl locally without sharing secrets. Dashboard summary and image upload are deferred until their routes exist. Keep the JSON export synchronized with the workspace when routes change.
-
-The local test checks the disconnected health response, root route, registered pending endpoints (501), 404 and malformed JSON without Atlas credentials. A real connected health check is still required. Individual account read/write tests remain pending verification.
+Expected HTTP 200 and `{"status":"ok","database":"connected"}`. The root route welcomes the user. The health route returns 503 if the database is unavailable. Import [postman/HAVENLY.postman_collection.json](postman/HAVENLY.postman_collection.json) into Postman. The shared [Postman workspace](https://go.postman.co/workspace/0c53b1a4-d78e-4d90-8d1e-f19326e6d0c2) contains the same collection. Select HAVENLY Local or use the default baseUrl (http://localhost:5000). Run Starter Checks for connectivity. Use the Saved Properties collection described above for Ali's endpoints. Set tokens and credentials locally.
 
 ## API routes
 
-The Express routers are registered. Feature handlers intentionally return HTTP 501 until their owners implement them. The following contract is proposed from the current frontend; confirm it with the team before implementing.
+The table includes the team's full API contract. Authentication and saved-list handlers are implemented in this checkout.
 
 | Method | Path | Owner |
 | --- | --- | --- |
@@ -94,8 +102,6 @@ See [TEAM.md](TEAM.md) for proposed responsibilities, pending instructor approva
 
 ## Current status
 
-The shared starter uses index.js to start the server, app.js for Express routes and middleware, and config/db.js for the database connection. The team will implement its own models, controllers and authentication middleware, replacing notImplemented in its assigned router as each endpoint is ready. The routers are already mounted before the 404 handler in app.js. No business feature is implemented by the starter.
-
-No additional dependencies or GitHub Actions are needed for this setup. Do not commit secrets or push directly to main.
+index.js connects to MongoDB before starting Express. Property browsing, enquiries and admin routes in this checkout currently return 501. Do not commit .env or push directly to main.
 
 Frontend: https://github.com/mhmdwaelanwr/HAVENLY
