@@ -1,10 +1,14 @@
 const express = require("express");
-const notImplemented = require("../../utils/notImplemented");
+const auth = require("../../middlewares/auth.middleware");
+const { parsePropertyId, requirePublished } = require("../../middlewares/savedProperty.middleware");
+const controller = require("../../controllers/favorite/favorite.controller");
+const createFavoriteRateLimit = require("../../middlewares/favoriteRateLimit");
 
-const favorite_router = express.Router();
+const router = express.Router();
+router.use(auth, createFavoriteRateLimit());
 
-favorite_router.get("/", notImplemented);
-favorite_router.post("/", notImplemented);
-favorite_router.delete("/:propertyId", notImplemented);
+router.get("/", controller.getMyFavorites);
+router.post("/", parsePropertyId, requirePublished, controller.addFavorite);
+router.delete("/:propertyId", parsePropertyId, controller.removeFavorite);
 
-module.exports = favorite_router;
+module.exports = router;
