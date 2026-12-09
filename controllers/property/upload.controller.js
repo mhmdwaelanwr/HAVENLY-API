@@ -2,10 +2,8 @@ const mongoose = require("mongoose");
 const uploadImage = require("../../services/cloudinary/upload_image.service");
 const Property = require("../../models/property/property.model");
 
-const uploadFileToCloudinary = async (fileBuffer) => {
-  const image = await uploadImage(fileBuffer, "havenly/properties");
-  return image.image_url;
-};
+const deleteImage = require("../../services/cloudinary/delete_image.service");
+const { uploadBatch, cleanupImages } = require("../../services/cloudinary/upload_batch.service");
 
 // Upload images to Cloudinary
 const uploadImages = async (req, res, next) => {
@@ -15,16 +13,14 @@ const uploadImages = async (req, res, next) => {
     return next(error);
   }
 
-  const images = [];
-  for (const file of req.files) {
-    const imageUrl = await uploadFileToCloudinary(file.buffer);
-    images.push(imageUrl);
-  }
+  const assets = await uploadBatch(req.files, uploadImage, deleteImage);
+  const images = assets.map(asset => asset.image_url);
 
   res.status(200).json({
     message: "Images uploaded successfully",
     data: {
       images,
+      assets,
       image: images[0],
     },
   });
@@ -54,9 +50,10 @@ const updatePropertyImages = async (req, res, next) => {
     return next(error);
   }
 
-  if (req.user) {
+  if (!req.user) return res.status(401).json({ message: "Authentication required" });
+  {
     const userId = req.user.id || (req.user._id && req.user._id.toString());
-    const isOwner = property.owner && property.owner.toString() === userId;
+    const isOwner = property.owner && property.owner.toString() === String(userId);
     const isAdmin = req.user.role === "admin";
 
     if (!isOwner && !isAdmin) {
@@ -66,19 +63,17 @@ const updatePropertyImages = async (req, res, next) => {
     }
   }
 
-  const uploadedUrls = [];
-  for (const file of req.files) {
-    const imageUrl = await uploadFileToCloudinary(file.buffer);
-    uploadedUrls.push(imageUrl);
+  const assets = await uploadBatch(req.files, uploadImage, deleteImage);
+  const uploadedUrls = assets.map(asset => asset.image_url);
+  try {
+    property.images = [...property.images, ...uploadedUrls];
+    property.imageAssets = [...(property.imageAssets || []), ...assets];
+    if (!property.image) property.image = uploadedUrls[0];
+    await property.save();
+  } catch (error) {
+    await cleanupImages(assets, deleteImage);
+    throw error;
   }
-
-  property.images = [...property.images, ...uploadedUrls];
-
-  if (!property.image && uploadedUrls.length > 0) {
-    property.image = uploadedUrls[0];
-  }
-
-  await property.save();
 
   res.status(200).json({
     message: "Property images updated successfully",

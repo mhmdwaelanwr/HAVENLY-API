@@ -14,6 +14,8 @@ const {
   updatePropertyImages,
 } = require("../../controllers/property/upload.controller");
 
+const auth = require("../../middlewares/auth.middleware");
+const authorize = require("../../middlewares/authorize.middleware");
 const upload = require("../../middlewares/multer.middleware");
 
 const handleUpload = (req, res, next) => {
@@ -28,10 +30,10 @@ const handleUpload = (req, res, next) => {
 
 router.get("/", getProperties);
 
-router.post("/upload", handleUpload, uploadImages);
+router.post("/upload", auth, authorize("owner", "admin"), handleUpload, uploadImages);
 
 router.get("/:id", getPropertyById);
 
-router.patch("/:id/images", handleUpload, updatePropertyImages);
+router.patch("/:id/images", auth, authorize("owner", "admin"), handleUpload, updatePropertyImages);
 
 module.exports = router;

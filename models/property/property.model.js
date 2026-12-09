@@ -59,6 +59,8 @@ const propertySchema = new mongoose.Schema(
       default: [],
     },
 
+    imageAssets: [{ _id: false, image_url: String, image_id: String }],
+
     description: {
       type: String,
       default: "",
