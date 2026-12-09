@@ -1,11 +1,14 @@
 const express = require("express");
-const notImplemented = require("../../utils/notImplemented");
+const auth = require("../../middlewares/auth.middleware");
+const { parsePropertyId, requirePublished } = require("../../middlewares/savedProperty.middleware");
+const controller = require("../../controllers/compare/compare.controller");
 
-const compare_router = express.Router();
+const router = express.Router();
+router.use(auth);
 
-compare_router.get("/", notImplemented);
-compare_router.post("/", notImplemented);
-compare_router.delete("/", notImplemented);
-compare_router.delete("/:propertyId", notImplemented);
+router.get("/", controller.getCompare);
+router.post("/", parsePropertyId, requirePublished, controller.addToCompare);
+router.delete("/", controller.clearCompare);
+router.delete("/:propertyId", parsePropertyId, controller.removeFromCompare);
 
-module.exports = compare_router;
+module.exports = router;
