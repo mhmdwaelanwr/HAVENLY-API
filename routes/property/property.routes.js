@@ -16,7 +16,6 @@ const {
 
 const upload = require("../../middlewares/upload");
 
-// Run multer upload and forward file errors to error middleware as 400
 const handleUpload = (req, res, next) => {
   upload.array("images", 10)(req, res, (err) => {
     if (err) {

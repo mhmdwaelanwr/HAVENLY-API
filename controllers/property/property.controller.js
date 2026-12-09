@@ -1,6 +1,5 @@
 const Property = require("../../models/property/property.model");
 
-// Get all published properties with filters, sorting, and pagination
 const getProperties = async (req, res, next) => {
   const {
     purpose,
@@ -14,7 +13,6 @@ const getProperties = async (req, res, next) => {
     featured,
   } = req.query;
 
-  // Validate page and limit query parameters
   let page = 1;
   if (req.query.page !== undefined) {
     page = Number(req.query.page);
@@ -35,7 +33,6 @@ const getProperties = async (req, res, next) => {
     }
   }
 
-  // Only show published properties
   const filter = {
     status: "Published",
   };

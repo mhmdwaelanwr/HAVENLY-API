@@ -2,7 +2,6 @@ const mongoose = require("mongoose");
 const cloudinary = require("../../config/cloudinary");
 const Property = require("../../models/property/property.model");
 
-// Helper to upload one image buffer to Cloudinary
 const uploadFileToCloudinary = (fileBuffer) => {
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
@@ -17,7 +16,7 @@ const uploadFileToCloudinary = (fileBuffer) => {
   });
 };
 
-// Upload images to Cloudinary without linking to a property
+// Upload images to Cloudinary
 const uploadImages = async (req, res, next) => {
   if (!req.files || req.files.length === 0) {
     const error = new Error("Please upload at least one image");
@@ -40,7 +39,7 @@ const uploadImages = async (req, res, next) => {
   });
 };
 
-// Upload images to Cloudinary and save their URLs to a property
+// Upload images to Cloudinary
 const updatePropertyImages = async (req, res, next) => {
   const { id } = req.params;
 
@@ -64,7 +63,6 @@ const updatePropertyImages = async (req, res, next) => {
     return next(error);
   }
 
-  // Check ownership when authentication middleware sets req.user
   if (req.user) {
     const userId = req.user.id || (req.user._id && req.user._id.toString());
     const isOwner = property.owner && property.owner.toString() === userId;
@@ -77,14 +75,12 @@ const updatePropertyImages = async (req, res, next) => {
     }
   }
 
-  // Upload all new images before modifying the property document
   const uploadedUrls = [];
   for (const file of req.files) {
     const imageUrl = await uploadFileToCloudinary(file.buffer);
     uploadedUrls.push(imageUrl);
   }
 
-  // Keep existing images and add the new ones
   property.images = [...property.images, ...uploadedUrls];
 
   if (!property.image && uploadedUrls.length > 0) {

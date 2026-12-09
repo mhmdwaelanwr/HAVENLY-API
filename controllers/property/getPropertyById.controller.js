@@ -1,7 +1,6 @@
 const mongoose = require("mongoose");
 const Property = require("../../models/property/property.model");
 
-// Get one published property by ID
 const getPropertyById = async (req, res, next) => {
   const { id } = req.params;
 
