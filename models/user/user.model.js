@@ -20,6 +20,11 @@ const userSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
+userSchema.index(
+  { role: 1 },
+  { name: "single_admin_role", unique: true, partialFilterExpression: { role: "admin" } },
+);
+
 userSchema.set("toJSON", {
   transform: (doc, ret) => {
     ret.id = ret._id.toString();

@@ -49,10 +49,15 @@ test("listing ownership, paginated lists, enquiry privacy and user management", 
   const other = await register("owner-two", "owner");
   const member = await register("member", "admin");
   assert.equal(member.user.role, "member");
+  await User.init();
   const admin = await User.create({
     full_name: "Admin", email: "admin@example.invalid", phone: "000",
     password: await bcrypt.hash("test-only", 4), role: "admin",
   });
+  await assert.rejects(User.create({
+    full_name: "Second Admin", email: "second-admin@example.invalid", phone: "000",
+    password: admin.password, role: "admin",
+  }), error => error.code === 11000 && error.keyPattern.role === 1);
   const adminToken = signToken(admin);
 
   const property = {
