@@ -95,6 +95,8 @@ Saved-list POST requests use { propertyId }. Compare is limited to 3 listings an
 
 Listing creation assigns ownership to the caller. Only that account can edit the listing, attach images or delete it. Admins can view all listings and change another user's status to `active` or `suspended`. A suspended account cannot sign in or make authenticated requests during suspension.
 
+MongoDB allows a single account with the `admin` role. Admin accounts are provisioned separately from public registration.
+
 An enquiry can be `pending`, `read` or `resolved`. MongoDB shares the quota across API instances. It allows five public submissions per IP and 30 authenticated enquiry management requests per account per minute. Excess requests return 429 with `Retry-After`.
 
 ## Team
