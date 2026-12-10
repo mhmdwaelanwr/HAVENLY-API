@@ -9,7 +9,6 @@ const db_connection = async () => {
   const db = process.env.DB || process.env.MONGODB_URI;
   if (!db) throw new Error("DB is required");
 
-  // Node's c-ares resolver defaults to loopback on some Windows setups, causing querySrv ECONNREFUSED.
   if (
     db.startsWith("mongodb+srv://") &&
     dns.getServers().every((server) => server === "127.0.0.1" || server === "::1")

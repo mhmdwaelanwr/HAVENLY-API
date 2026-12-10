@@ -5,7 +5,6 @@ const Property = require("../../models/property/property.model");
 const deleteImage = require("../../services/cloudinary/delete_image.service");
 const { uploadBatch, cleanupImages } = require("../../services/cloudinary/upload_batch.service");
 
-// Upload images to Cloudinary
 const uploadImages = async (req, res, next) => {
   if (!req.files || req.files.length === 0) {
     const error = new Error("Please upload at least one image");
@@ -26,7 +25,6 @@ const uploadImages = async (req, res, next) => {
   });
 };
 
-// Upload images to Cloudinary
 const updatePropertyImages = async (req, res, next) => {
   const { id } = req.params;
 

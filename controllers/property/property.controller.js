@@ -37,7 +37,6 @@ const getProperties = async (req, res, next) => {
     status: "Published",
   };
 
-  // Filters
   if (purpose) filter.purpose = purpose;
   if (type) filter.type = type;
 
@@ -59,13 +58,11 @@ const getProperties = async (req, res, next) => {
     filter.featured = true;
   }
 
-  // Sorting
   let sort = { createdAt: -1 };
 
   if (sortBy === "low") sort = { price: 1 };
   if (sortBy === "high") sort = { price: -1 };
 
-  // Calculate skip and fetch paginated properties from MongoDB
   const skip = (page - 1) * limit;
   const totalProperties = await Property.countDocuments(filter);
   const totalPages = Math.ceil(totalProperties / limit);

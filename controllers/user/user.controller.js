@@ -1,4 +1,3 @@
-// Compatibility exports for existing consumers.
 module.exports = {
   register: require("../auth/register.controller"),
   login: require("../auth/login.controller"),
