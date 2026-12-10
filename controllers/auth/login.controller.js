@@ -5,12 +5,12 @@ const { signToken } = require("../../utils/token");
 const login = async (req, res) => {
   const { email, password } = req.body || {};
 
-  if (!email || !password) {
+  if (typeof email !== "string" || !email.trim() || typeof password !== "string" || !password.trim()) {
     return res.status(400).json({ message: "Email and password are required" });
   }
 
   const user = await User.findOne({
-    email: String(email).toLowerCase(),
+    email: email.trim().toLowerCase(),
   }).select("+password");
   if (!user || !(await bcrypt.compare(password, user.password))) {
     return res.status(401).json({ message: "Invalid email or password" });
