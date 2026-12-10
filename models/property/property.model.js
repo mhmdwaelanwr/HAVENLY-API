@@ -87,6 +87,7 @@ const propertySchema = new mongoose.Schema(
       type: String,
       enum: ["Published", "Draft"],
       default: "Draft",
+      required: true,
     },
 
     owner: {
@@ -99,6 +100,16 @@ const propertySchema = new mongoose.Schema(
     timestamps: true,
   },
 );
+
+propertySchema.index({ status: 1, createdAt: -1, _id: -1 });
+propertySchema.index({ owner: 1, createdAt: -1, _id: -1 });
+propertySchema.set("toJSON", {
+  transform: (doc, ret) => {
+    ret.id = String(ret._id);
+    delete ret.__v;
+    return ret;
+  },
+});
 
 const Property = mongoose.model("Property", propertySchema);
 

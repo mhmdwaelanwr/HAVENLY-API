@@ -22,6 +22,7 @@ app.use(cors({
   origin: client_origin,
   credentials: false,
   allowedHeaders: ["Content-Type", "Authorization"],
+  exposedHeaders: ["Retry-After"],
 }));
 app.use(express.json());
 

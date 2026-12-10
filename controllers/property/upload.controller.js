@@ -40,25 +40,12 @@ const updatePropertyImages = async (req, res, next) => {
     return next(error);
   }
 
-  const property = await Property.findById(id).select("-__v");
+  const property = await Property.findOne({ _id: id, owner: req.user._id }).select("-__v");
 
   if (!property) {
     const error = new Error("Property not found");
     error.status = 404;
     return next(error);
-  }
-
-  if (!req.user) return res.status(401).json({ message: "Authentication required" });
-  {
-    const userId = req.user.id || (req.user._id && req.user._id.toString());
-    const isOwner = property.owner && property.owner.toString() === String(userId);
-    const isAdmin = req.user.role === "admin";
-
-    if (!isOwner && !isAdmin) {
-      const error = new Error("You are not authorized to update this property");
-      error.status = 403;
-      return next(error);
-    }
   }
 
   const assets = await uploadBatch(req.files, uploadImage, deleteImage);
