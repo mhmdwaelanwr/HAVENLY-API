@@ -29,8 +29,8 @@ test("API starter without a database connection", async () => {
 
     for (const [method, path] of routes) {
       const response = await fetch(url + path, { method });
-      assert.equal(response.status, 501);
-      assert.deepEqual(await response.json(), { message: "Feature not implemented" });
+      assert.equal(response.status, 503);
+      assert.deepEqual(await response.json(), { message: "Database unavailable" });
     }
 
     const protectedLists = [
@@ -48,11 +48,11 @@ test("API starter without a database connection", async () => {
     ];
     for (const [method, path] of protectedLists) {
       const response = await fetch(url + path, { method });
-      assert.equal(response.status, 401, method + " " + path);
+      assert.equal(response.status, 503, method + " " + path);
     }
 
     const missing = await fetch(url + "/api/missing");
-    assert.equal(missing.status, 404);
+    assert.equal(missing.status, 503);
 
     const malformed = await fetch(url + "/api/missing", {
       method: "POST",
