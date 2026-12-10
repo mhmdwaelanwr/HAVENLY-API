@@ -9,7 +9,10 @@ test("listing ownership, paginated lists, enquiry privacy and user management", 
   const mongoose = require("mongoose");
   const bcrypt = require("bcryptjs");
   const app = require("../app");
+  const cloudinary = require("../config/cloudinary");
   const User = require("../models/user/user.model");
+  const RateLimitWindow = require("../models/rateLimitWindow.model");
+  const { createEnquiryRateLimit } = require("../middlewares/enquiryRateLimit.middleware");
   const { signToken } = require("../utils/token");
   process.env.JWT_SECRET ||= randomBytes(32).toString("hex");
 
@@ -116,6 +119,21 @@ test("listing ownership, paginated lists, enquiry privacy and user management", 
   const limited = await request("POST", "/enquiries", 429, { body: enquiry });
   assert.ok(Number(limited.headers.get("Retry-After")) > 0);
 
+  const sharedQuota = { scope: "test-shared-enquiries", limit: 3, keyForRequest: () => "test-client" };
+  const instances = [createEnquiryRateLimit(sharedQuota), createEnquiryRateLimit(sharedQuota)];
+  async function consume(middleware) {
+    const response = {
+      code: 200, headers: {}, set(name, value) { this.headers[name] = value; },
+      status(code) { this.code = code; return this; }, json() {},
+    };
+    await middleware({}, response, () => {});
+    return response.code;
+  }
+  const acrossInstances = await Promise.all(Array.from({ length: 6 }, (_, index) => consume(instances[index % 2])));
+  assert.deepEqual(acrossInstances.sort(), [200, 200, 200, 429, 429, 429]);
+  await RateLimitWindow.updateOne({ _id: /^test-shared-enquiries:/ }, { expiresAt: new Date(0) });
+  assert.equal(await consume(instances[1]), 200);
+
   await request("GET", "/enquiries", 401);
   await request("GET", "/enquiries", 403, { token: member.token });
   await request("GET", "/enquiries/all", 403, { token: owner.token });
@@ -166,4 +184,57 @@ test("listing ownership, paginated lists, enquiry privacy and user management", 
   const retained = (await get("/enquiries", owner.token)).data.find(item => item.id === createdEnquiry.id);
   assert.equal(retained.status, "resolved");
   assert.equal(retained.propertyTitle, "Updated property");
+
+  let uploaded = 0;
+  let failCleanup = false;
+  const deleted = [];
+  t.mock.method(cloudinary.uploader, "upload_stream", (_options, callback) => ({
+    end() {
+      uploaded++;
+      callback(null, {
+        secure_url: `https://example.invalid/listing-image-${uploaded}.jpg`,
+        public_id: `havenly/properties/listing-image-${uploaded}`,
+      });
+    },
+  }));
+  t.mock.method(cloudinary.uploader, "destroy", async (id, options) => {
+    assert.equal(options.invalidate, true);
+    deleted.push(id);
+    if (failCleanup) throw new Error("Temporary provider failure");
+    return { result: "ok" };
+  });
+  async function submitImage(method, path, listing, expected) {
+    const body = new FormData();
+    body.append("property", JSON.stringify(listing));
+    body.append("images", new Blob(["fixture"], { type: "image/jpeg" }), "fixture.jpg");
+    const response = await fetch(base + path, {
+      method, headers: { Authorization: `Bearer ${owner.token}` }, body,
+    });
+    assert.equal(response.status, expected, await response.clone().text());
+    return response.json();
+  }
+
+  const createdWithImage = (await submitImage("POST", "/admin/properties", {
+    ...property, imageAssets: [{ image_id: "untrusted-client-id" }],
+  }, 201)).data;
+  const imagePath = `/admin/properties/${createdWithImage.id}`;
+  assert.equal(createdWithImage.image, "https://example.invalid/listing-image-1.jpg");
+  assert.deepEqual(createdWithImage.imageAssets.map(asset => asset.image_id), ["havenly/properties/listing-image-1"]);
+  const replaced = (await submitImage("PATCH", imagePath, { title: "A replacement image" }, 200)).data;
+  assert.equal(replaced.image, "https://example.invalid/listing-image-2.jpg");
+  assert.deepEqual(replaced.images, [replaced.image]);
+  assert.equal(replaced.imageAssets.length, 2);
+  await submitImage("PATCH", imagePath, { title: "" }, 400);
+  assert.deepEqual(deleted, ["havenly/properties/listing-image-3"]);
+  assert.equal((await get(imagePath, owner.token)).data.image, replaced.image);
+
+  failCleanup = true;
+  await request("DELETE", imagePath, 502, { token: owner.token });
+  await request("GET", `/properties/${replaced.id}`, 404);
+  assert.equal((await get(imagePath, owner.token)).data.deletionPending, true);
+  await request("PATCH", imagePath, 404, { token: owner.token, body: { status: "Published" } });
+  failCleanup = false;
+  await request("DELETE", imagePath, 204, { token: owner.token });
+  await request("GET", imagePath, 404, { token: owner.token });
+  assert.deepEqual(deleted.slice(-2), replaced.imageAssets.map(asset => asset.image_id));
 });

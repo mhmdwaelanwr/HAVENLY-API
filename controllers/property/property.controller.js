@@ -1,5 +1,8 @@
-const { isObjectIdOrHexString } = require("mongoose");
 const Property = require("../../models/property/property.model");
+const { currentPropertyFilter } = require("../../middlewares/propertyOwnership.middleware");
+const uploadImage = require("../../services/cloudinary/upload_image.service");
+const deleteImage = require("../../services/cloudinary/delete_image.service");
+const { uploadBatch, cleanupImages } = require("../../services/cloudinary/upload_batch.service");
 const { findPage, newestFirst } = require("../../utils/pagination");
 
 const editableFields = [
@@ -55,13 +58,6 @@ async function getProperties(req, res) {
   res.json(await findPage(Property, filters.filter, req.pagination, filters.sort));
 }
 
-function requirePropertyId(req, res, next) {
-  if (!isObjectIdOrHexString(req.params.id)) {
-    return res.status(400).json({ message: "Invalid property ID" });
-  }
-  next();
-}
-
 async function getMyListings(req, res) {
   const filter = { owner: req.user._id };
   const [listings, counts] = await Promise.all([
@@ -88,38 +84,86 @@ async function getManagedListing(req, res) {
   res.json({ data: property });
 }
 
-function propertyFields(body) {
+function propertyFields(req) {
+  let body = req.body;
+  if (req.is("multipart/form-data")) {
+    try {
+      body = JSON.parse(body?.property);
+    } catch {
+      throw Object.assign(new Error("Invalid listing data"), { status: 400 });
+    }
+  }
+  if (body != null && (typeof body !== "object" || Array.isArray(body))) {
+    throw Object.assign(new Error("Invalid listing data"), { status: 400 });
+  }
   return Object.fromEntries(
     editableFields.filter(field => Object.hasOwn(body || {}, field)).map(field => [field, body[field]]),
   );
 }
 
 async function createProperty(req, res) {
-  const property = await Property.create({ ...propertyFields(req.body), owner: req.user._id });
+  const property = new Property({ ...propertyFields(req), owner: req.user._id });
+  await property.validate();
+  const assets = await uploadBatch(req.files ?? [], uploadImage, deleteImage);
+  if (assets.length) {
+    property.image = assets[0].image_url;
+    property.images = [property.image, ...(property.images ?? []).filter(image => image !== property.image)];
+    property.imageAssets = assets;
+  }
+  try {
+    await property.save();
+  } catch (error) {
+    await cleanupImages(assets, deleteImage);
+    throw error;
+  }
   res.status(201).json({ data: property });
 }
 
 async function updateProperty(req, res) {
-  const fields = propertyFields(req.body);
-  if (!Object.keys(fields).length) {
+  const fields = propertyFields(req);
+  const current = req.ownedProperty;
+  if (!Object.keys(fields).length && !req.files?.length) {
     return res.status(400).json({ message: "Provide at least one property field to update" });
   }
-  const property = await Property.findOneAndUpdate(
-    { _id: req.params.id, owner: req.user._id },
-    { $set: fields },
-    { returnDocument: "after", runValidators: true },
-  );
-  if (!property) return res.status(404).json({ message: "Property not found" });
+
+  const assets = await uploadBatch(req.files ?? [], uploadImage, deleteImage);
+  const changes = { $set: fields, $inc: { __v: 1 } };
+  if (assets.length) {
+    fields.image = assets[0].image_url;
+    fields.images = [fields.image, ...(current.images ?? []).filter(image => image !== current.image && image !== fields.image)];
+    fields.imageAssets = [...(current.imageAssets ?? []), ...assets];
+  }
+  let property;
+  try {
+    property = await Property.findOneAndUpdate(
+      currentPropertyFilter(current), changes, { returnDocument: "after", runValidators: true },
+    );
+  } catch (error) {
+    await cleanupImages(assets, deleteImage);
+    throw error;
+  }
+  if (!property) {
+    await cleanupImages(assets, deleteImage);
+    return res.status(409).json({ message: "This listing changed. Reload it before saving again." });
+  }
   res.json({ data: property });
 }
 
 async function deleteProperty(req, res) {
-  const property = await Property.findOneAndDelete({ _id: req.params.id, owner: req.user._id });
+  const filter = { _id: req.params.id, owner: req.user._id };
+  const property = await Property.findOneAndUpdate(
+    filter, { $set: { deletionPending: true, status: "Draft" } }, { returnDocument: "after" },
+  );
   if (!property) return res.status(404).json({ message: "Property not found" });
+  const cleaned = await cleanupImages((property.imageAssets ?? []).filter(asset => asset?.image_id), deleteImage);
+  if (!cleaned) {
+    return res.status(502).json({ message: "Image cleanup could not finish. Retry deleting this listing." });
+  }
+  await Property.deleteOne({ ...filter, deletionPending: true });
   res.sendStatus(204);
 }
 
 module.exports = {
-  getProperties, getMyListings, requirePropertyId,
+  getProperties, getMyListings,
   getManagedListings, getManagedListing, createProperty, updateProperty, deleteProperty,
 };

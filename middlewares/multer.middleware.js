@@ -18,4 +18,13 @@ const upload = multer({
   },
 });
 
+function parsePropertyImages(maxCount) {
+  const parse = upload.array("images", maxCount);
+  return (req, res, next) => parse(req, res, error => {
+    if (error) error.status = 400;
+    next(error);
+  });
+}
+
 module.exports = upload;
+module.exports.parsePropertyImages = parsePropertyImages;

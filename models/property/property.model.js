@@ -60,6 +60,7 @@ const propertySchema = new mongoose.Schema(
     },
 
     imageAssets: [{ _id: false, image_url: String, image_id: String }],
+    deletionPending: { type: Boolean, default: false },
 
     description: {
       type: String,

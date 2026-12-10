@@ -95,7 +95,7 @@ Saved-list POST requests use { propertyId }. Compare is limited to 3 listings an
 
 Listing creation assigns ownership to the caller. Only that account can edit the listing, attach images or delete it. Admins can view all listings and change another user's status to `active` or `suspended`. A suspended account cannot sign in or make authenticated requests during suspension.
 
-An enquiry can be `pending`, `read` or `resolved`. The service accepts five public submissions per IP and 30 authenticated enquiry management requests per account per minute per process. Excess requests return 429 with `Retry-After`.
+An enquiry can be `pending`, `read` or `resolved`. MongoDB shares the quota across API instances. It allows five public submissions per IP and 30 authenticated enquiry management requests per account per minute. Excess requests return 429 with `Retry-After`.
 
 ## Team
 
@@ -119,3 +119,5 @@ Frontend: https://github.com/mhmdwaelanwr/HAVENLY
 ## Image services
 
 Configure CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET in your local .env. Image upload uses Multer memory storage and Cloudinary services. Upload endpoints require security review before public deployment. Never commit credentials.
+
+The listing create and edit endpoints accept JSON for listing fields, or multipart form data with a `property` field containing those fields as JSON and one file in `images`. The API keeps the asset ID returned by Cloudinary. Deleting a listing first hides it, then removes its tracked assets. If cleanup fails, the owner can retry deletion. Earlier images saved as URLs without a recorded asset ID require ownership verification before manual cleanup.
