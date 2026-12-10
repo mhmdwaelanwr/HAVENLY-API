@@ -3,7 +3,9 @@ const router = express.Router();
 
 const {
   getProperties,
+  getMyListings,
 } = require("../../controllers/property/property.controller");
+const { requirePagination } = require("../../utils/pagination");
 
 const {
   getPropertyById,
@@ -28,7 +30,8 @@ const handleUpload = (req, res, next) => {
   });
 };
 
-router.get("/", getProperties);
+router.get("/", requirePagination, getProperties);
+router.get("/mine", auth, authorize("owner", "admin"), requirePagination, getMyListings);
 
 router.post("/upload", auth, authorize("owner", "admin"), handleUpload, uploadImages);
 

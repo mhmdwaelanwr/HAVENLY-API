@@ -1,96 +1,125 @@
+const { isObjectIdOrHexString } = require("mongoose");
 const Property = require("../../models/property/property.model");
+const { findPage, newestFirst } = require("../../utils/pagination");
 
-const getProperties = async (req, res, next) => {
-  const {
-    purpose,
-    type,
-    location,
-    minPrice,
-    maxPrice,
-    bedrooms,
-    bathrooms,
-    sortBy,
-    featured,
-  } = req.query;
+const editableFields = [
+  "title", "location", "purpose", "type", "price", "bedrooms", "bathrooms",
+  "area", "image", "images", "description", "amenities", "agent", "featured", "status",
+];
+const numberFilters = [
+  ["minPrice", "price", "$gte"],
+  ["maxPrice", "price", "$lte"],
+  ["bedrooms", "bedrooms", "$gte"],
+  ["bathrooms", "bathrooms", "$gte"],
+];
+const listFilters = [
+  "type", "purpose", "location", "featured", "sortBy",
+  ...numberFilters.map(([key]) => key),
+];
+const sorts = new Map([
+  ["default", newestFirst],
+  ["low", { price: 1, _id: 1 }],
+  ["high", { price: -1, _id: -1 }],
+]);
 
-  let page = 1;
-  if (req.query.page !== undefined) {
-    page = Number(req.query.page);
-    if (!Number.isInteger(page) || page < 1) {
-      const error = new Error("Page must be a positive integer");
-      error.status = 400;
-      return next(error);
-    }
-  }
+function parseFilters(query) {
+  if (listFilters.some(key => query[key] !== undefined && typeof query[key] !== "string")) return null;
+  const { purpose, type, location, featured, sortBy = "default" } = query;
+  const sort = sorts.get(sortBy);
+  if (!sort || (purpose && !["buy", "rent"].includes(purpose))) return null;
+  if (featured !== undefined && !["true", "false"].includes(featured)) return null;
+  if (location?.length > 200 || type?.length > 100) return null;
 
-  let limit = 10;
-  if (req.query.limit !== undefined) {
-    limit = Number(req.query.limit);
-    if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
-      const error = new Error("Limit must be between 1 and 100");
-      error.status = 400;
-      return next(error);
-    }
-  }
-
-  const filter = {
-    status: "Published",
-  };
-
+  const filter = { status: "Published" };
   if (purpose) filter.purpose = purpose;
   if (type) filter.type = type;
-
-  if (location) {
-    filter.location = { $regex: location, $options: "i" };
+  if (featured !== undefined) filter.featured = featured === "true";
+  if (location?.trim()) {
+    const literal = location.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    filter.location = { $regex: literal, $options: "i" };
   }
-
-  if (minPrice || maxPrice) {
-    filter.price = {};
-
-    if (minPrice) filter.price.$gte = Number(minPrice);
-    if (maxPrice) filter.price.$lte = Number(maxPrice);
+  for (const [key, field, operator] of numberFilters) {
+    if (query[key] === undefined || query[key] === "") continue;
+    const value = Number(query[key]);
+    if (!query[key].trim() || !Number.isFinite(value) || value < 0) return null;
+    filter[field] ??= {};
+    filter[field][operator] = value;
   }
+  if (filter.price?.$gte > filter.price?.$lte) return null;
+  return { filter, sort };
+}
 
-  if (bedrooms) filter.bedrooms = Number(bedrooms);
-  if (bathrooms) filter.bathrooms = Number(bathrooms);
+async function getProperties(req, res) {
+  const filters = parseFilters(req.query);
+  if (!filters) return res.status(400).json({ message: "Invalid property filters" });
+  res.json(await findPage(Property, filters.filter, req.pagination, filters.sort));
+}
 
-  if (featured === "true") {
-    filter.featured = true;
+function requirePropertyId(req, res, next) {
+  if (!isObjectIdOrHexString(req.params.id)) {
+    return res.status(400).json({ message: "Invalid property ID" });
   }
+  next();
+}
 
-  let sort = { createdAt: -1 };
-
-  if (sortBy === "low") sort = { price: 1 };
-  if (sortBy === "high") sort = { price: -1 };
-
-  const skip = (page - 1) * limit;
-  const totalProperties = await Property.countDocuments(filter);
-  const totalPages = Math.ceil(totalProperties / limit);
-
-  const properties = await Property.find(filter)
-    .select("-__v")
-    .sort(sort)
-    .skip(skip)
-    .limit(limit);
-
-  const data = properties.map((property) => ({
-    ...property.toObject(),
-    id: property._id.toString(),
-  }));
-
-  res.status(200).json({
-    data,
-    pagination: {
-      currentPage: page,
-      totalPages,
-      totalProperties,
-      limit,
-      hasNextPage: page < totalPages,
-      hasPrevPage: page > 1,
-    },
+async function getMyListings(req, res) {
+  const filter = { owner: req.user._id };
+  const [listings, counts] = await Promise.all([
+    findPage(Property, filter, req.pagination),
+    Property.aggregate([{ $match: filter }, { $group: { _id: "$status", count: { $sum: 1 } } }]),
+  ]);
+  const byStatus = new Map(counts.map(row => [row._id, row.count]));
+  res.json({
+    ...listings,
+    summary: { published: byStatus.get("Published") ?? 0, drafts: byStatus.get("Draft") ?? 0 },
   });
-};
+}
+
+async function getManagedListings(req, res) {
+  if (req.user.role !== "admin") return getMyListings(req, res);
+  res.json(await findPage(Property, {}, req.pagination));
+}
+
+async function getManagedListing(req, res) {
+  const filter = { _id: req.params.id };
+  if (req.user.role !== "admin") filter.owner = req.user._id;
+  const property = await Property.findOne(filter);
+  if (!property) return res.status(404).json({ message: "Property not found" });
+  res.json({ data: property });
+}
+
+function propertyFields(body) {
+  return Object.fromEntries(
+    editableFields.filter(field => Object.hasOwn(body || {}, field)).map(field => [field, body[field]]),
+  );
+}
+
+async function createProperty(req, res) {
+  const property = await Property.create({ ...propertyFields(req.body), owner: req.user._id });
+  res.status(201).json({ data: property });
+}
+
+async function updateProperty(req, res) {
+  const fields = propertyFields(req.body);
+  if (!Object.keys(fields).length) {
+    return res.status(400).json({ message: "Provide at least one property field to update" });
+  }
+  const property = await Property.findOneAndUpdate(
+    { _id: req.params.id, owner: req.user._id },
+    { $set: fields },
+    { returnDocument: "after", runValidators: true },
+  );
+  if (!property) return res.status(404).json({ message: "Property not found" });
+  res.json({ data: property });
+}
+
+async function deleteProperty(req, res) {
+  const property = await Property.findOneAndDelete({ _id: req.params.id, owner: req.user._id });
+  if (!property) return res.status(404).json({ message: "Property not found" });
+  res.sendStatus(204);
+}
 
 module.exports = {
-  getProperties,
+  getProperties, getMyListings, requirePropertyId,
+  getManagedListings, getManagedListing, createProperty, updateProperty, deleteProperty,
 };

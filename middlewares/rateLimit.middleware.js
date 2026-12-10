@@ -1,4 +1,10 @@
-function createFavoriteRateLimit({ limit = 30, windowMs = 60_000, now = Date.now } = {}) {
+function createRateLimit({
+  limit = 30,
+  windowMs = 60_000,
+  now = Date.now,
+  keyForRequest = req => String(req.user._id),
+  message = "Too many favorites requests",
+} = {}) {
   const windows = new Map();
   let nextSweep = 0;
   return (req, res, next) => {
@@ -9,7 +15,7 @@ function createFavoriteRateLimit({ limit = 30, windowMs = 60_000, now = Date.now
       }
       nextSweep = time + windowMs;
     }
-    const key = String(req.user._id);
+    const key = keyForRequest(req);
     let entry = windows.get(key);
     if (!entry || entry.end <= time) {
       entry = { count: 0, end: time + windowMs };
@@ -17,11 +23,11 @@ function createFavoriteRateLimit({ limit = 30, windowMs = 60_000, now = Date.now
     }
     if (entry.count >= limit) {
       res.set("Retry-After", String(Math.ceil((entry.end - time) / 1000)));
-      return res.status(429).json({ message: "Too many favorites requests" });
+      return res.status(429).json({ message });
     }
     entry.count++;
     next();
   };
 }
 
-module.exports = createFavoriteRateLimit;
+module.exports = createRateLimit;

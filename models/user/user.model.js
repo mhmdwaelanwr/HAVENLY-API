@@ -11,6 +11,11 @@ const userSchema = new mongoose.Schema(
       enum: ["member", "owner", "admin"],
       default: "member",
     },
+    status: {
+      type: String,
+      enum: ["active", "suspended"],
+      default: "active",
+    },
   },
   { timestamps: true },
 );

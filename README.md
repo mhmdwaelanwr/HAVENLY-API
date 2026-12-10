@@ -10,7 +10,7 @@ Send a Bearer token from `POST /api/auth/login`. A list GET returns `{ "data": [
 
 All favorites requests share a quota of 30 per authenticated member per minute on each server process. Excess requests return 429 with Retry-After. Import `postman/SavedProperties.postman_collection.json` for the feature checks. Set baseUrl, accessToken and propertyId locally and use a disposable member with an empty compare list.
 
-For the HTTP integration test, set `HAVENLY_TEST_URI` to a disposable MongoDB database and run `npm test`. Without that variable the connected test is skipped.
+For the HTTP integration tests, set `HAVENLY_TEST_URI` to a disposable MongoDB database and run `npm test`. The listing management test creates and drops a separate test database on the same server, so the MongoDB test user needs access to it.
 
 ## Setup
 
@@ -57,7 +57,7 @@ Expected HTTP 200 and `{"status":"ok","database":"connected"}`. The root route w
 
 ## API routes
 
-The table includes the team's full API contract. Authentication and saved-list handlers are implemented in this checkout.
+The table lists the API routes.
 
 | Method | Path | Owner |
 | --- | --- | --- |
@@ -67,6 +67,7 @@ The table includes the team's full API contract. Authentication and saved-list h
 | GET, PATCH | /api/users/me | Anwar |
 | GET | /api/properties | Ahmed |
 | GET | /api/properties/:id | Ahmed |
+| GET | /api/properties/mine | Signed-in listing owner |
 | GET, POST | /api/favorites | Ali |
 | DELETE | /api/favorites/:propertyId | Ali |
 | GET, POST, DELETE | /api/compare | Ali |
@@ -74,18 +75,27 @@ The table includes the team's full API contract. Authentication and saved-list h
 | GET, POST, DELETE | /api/recently-viewed | Ali |
 | DELETE | /api/recently-viewed/:propertyId | Ali |
 | POST | /api/enquiries | Abd Hafez |
+| GET | /api/enquiries | Signed-in listing owner |
+| GET | /api/enquiries/all | Admin |
+| PATCH | /api/enquiries/:id/status | Listing owner or admin |
 | GET, POST | /api/admin/properties | Mohamed Ahmed / Omar |
 | GET, PATCH, DELETE | /api/admin/properties/:id | Mohamed Ahmed / Omar |
+| GET | /api/admin/dashboard | Admin |
+| GET | /api/admin/users | Admin |
+| GET | /api/admin/users/:id | Admin |
+| PATCH | /api/admin/users/:id/status | Admin |
 
 Property fields: id (string representation of MongoDB _id), title, location, purpose (buy or rent), type, price, bedrooms, bathrooms, area, image, images, description, amenities, agent, featured, status (Published or Draft), owner. Use the existing frontend property types and form limits.
 
-GET /api/properties accepts purpose, type, location, minPrice, maxPrice, bedrooms, bathrooms, sortBy (default, low, high), and featured (true). Public requests only return Published listings. Home can request featured listings through this endpoint. Listing responses use { data: [...] } and detail responses use { data: property }.
+GET /api/properties accepts purpose, type, location, minPrice, maxPrice, bedrooms, bathrooms, sortBy (default, low, high), and featured (true or false). Public requests only return Published listings. Property, enquiry and admin user lists accept `page` and `limit` (default 1 and 10, maximum limit 100) and return `{ data, pagination }`. The pagination object has `currentPage`, `limit`, `totalProperties`, `totalPages`, `hasPrevPage` and `hasNextPage`. Detail responses use `{ data: item }`.
 
 Register accepts full_name, email, password, phone and role (member or owner); login accepts email and password. Register and login return { token, user }. Profile returns the public user object. Never return passwords or allow public registration as admin. Protect profile, saved lists and owner/admin routes with authentication. Owners may only manage their own listings; admin access must be authorized on the server.
 
 Saved-list POST requests use { propertyId }. Compare is limited to 3 listings and recently viewed to 10. Enquiry accepts propertyId, fullName, email, phone and message. Never expose other users' saved lists or private enquiries.
 
-Image upload is not implemented. Omar and Mohamed Ahmed must agree on image storage and request format; do not treat browser-local data URLs as a finished upload integration.
+Listing creation assigns ownership to the caller. Only that account can edit the listing, attach images or delete it. Admins can view all listings and change another user's status to `active` or `suspended`. A suspended account cannot sign in or make authenticated requests during suspension.
+
+An enquiry can be `pending`, `read` or `resolved`. The service accepts five public submissions per IP and 30 authenticated enquiry management requests per account per minute per process. Excess requests return 429 with `Retry-After`.
 
 ## Team
 
@@ -102,7 +112,7 @@ See [TEAM.md](TEAM.md) for the instructor's updated responsibilities.
 
 ## Current status
 
-index.js connects to MongoDB before starting Express. Property browsing, enquiries and admin routes in this checkout currently return 501. Do not commit .env or push directly to main.
+index.js connects to MongoDB before starting Express locally. Do not commit .env or push directly to main.
 
 Frontend: https://github.com/mhmdwaelanwr/HAVENLY
 

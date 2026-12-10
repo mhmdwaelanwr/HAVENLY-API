@@ -24,6 +24,9 @@ const auth = async (req, res, next) => {
   if (!user) {
     return res.status(401).json({ message: "User no longer exists" });
   }
+  if (user.status === "suspended") {
+    return res.status(403).json({ message: "This account is suspended" });
+  }
 
   req.user = user;
   next();
