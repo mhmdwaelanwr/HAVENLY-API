@@ -14,7 +14,15 @@ const admin_router = require("./routes/admin/admin.routes");
 
 const app = express();
 
-app.use(cors({ origin: process.env.CLIENT_ORIGIN || "http://localhost:5173" }));
+const client_origin = process.env.NODE_ENV === "production" || process.env.VERCEL
+  ? "https://havenly-kappa.vercel.app"
+  : process.env.CLIENT_ORIGIN || "http://localhost:5173";
+
+app.use(cors({
+  origin: client_origin,
+  credentials: false,
+  allowedHeaders: ["Content-Type", "Authorization"],
+}));
 app.use(express.json());
 
 app.get("/", (req, res) => {

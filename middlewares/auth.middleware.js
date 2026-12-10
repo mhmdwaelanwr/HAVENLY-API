@@ -3,9 +3,9 @@ const { verifyToken } = require("../utils/token");
 
 const auth = async (req, res, next) => {
   const header = req.headers.authorization || "";
-  const [scheme, token] = header.split(" ");
+  const [scheme, token, ...extra] = header.split(" ");
 
-  if (scheme !== "Bearer" || !token) {
+  if (scheme.toLowerCase() !== "bearer" || !token || extra.length) {
     return res.status(401).json({ message: "Authentication required" });
   }
 
@@ -13,6 +13,10 @@ const auth = async (req, res, next) => {
   try {
     payload = verifyToken(token);
   } catch (err) {
+    return res.status(401).json({ message: "Invalid or expired token" });
+  }
+
+  if (!payload || typeof payload.id !== "string" || !/^[a-f0-9]{24}$/i.test(payload.id)) {
     return res.status(401).json({ message: "Invalid or expired token" });
   }
 

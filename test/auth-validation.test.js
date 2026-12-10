@@ -25,3 +25,23 @@ test("profile rejects blank name without saving", async () => {
   await update({ body: { full_name: "   " }, user: { save() { assert.fail("Invalid profile must not be saved"); } } }, res);
   assert.equal(res.statusCode, 400);
 });
+
+test("register rejects malformed email", async () => {
+  const res = response();
+  await register({ body: { full_name: "Test User", email: "invalid", password: "password123", phone: "01012345678" } }, res);
+  assert.equal(res.statusCode, 400);
+});
+
+test("register rejects passwords exceeding bcrypt byte limit", async () => {
+  const res = response();
+  await register({ body: { full_name: "Test User", email: "test@example.com", password: "a".repeat(73), phone: "01012345678" } }, res);
+  assert.equal(res.statusCode, 400);
+});
+
+test("auth rejects extra authorization header segments", async () => {
+  const auth = require("../middlewares/auth.middleware");
+  const res = response();
+  await auth({ headers: { authorization: "Bearer token extra" } }, res, () => assert.fail("Unexpected authentication"));
+  assert.equal(res.statusCode, 401);
+  assert.equal(res.body.message, "Authentication required");
+});
