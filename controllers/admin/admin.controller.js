@@ -32,7 +32,7 @@ async function getDashboardStatistics(req, res) {
       byPurpose: group({ $cond: [{ $eq: ["$purpose", "rent"] }, "For rent", "For sale"] }),
       latest: [
         { $sort: newestFirst }, { $limit: 5 },
-        { $project: { _id: 0, id: { $toString: "$_id" }, title: 1, location: 1, type: 1, price: 1, image: 1, status: 1, owner: 1 } },
+        { $project: { _id: 0, id: { $toString: "$_id" }, title: 1, location: 1, type: 1, price: 1, image: 1, status: 1, owner: 1, deletionPending: 1 } },
       ],
     },
   }]);

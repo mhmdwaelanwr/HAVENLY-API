@@ -1,6 +1,8 @@
 const cleanupImages = async (images, remove) => {
   const results = await Promise.allSettled(images.map(image => Promise.resolve().then(() => remove(image.image_id))));
-  if (results.some(result => result.status === "rejected")) console.error("Cloudinary cleanup failed");
+  const completed = results.every(result => result.status === "fulfilled");
+  if (!completed) console.error("Cloudinary cleanup failed");
+  return completed;
 };
 const uploadBatch = async (files, upload, remove) => {
   const images = [];

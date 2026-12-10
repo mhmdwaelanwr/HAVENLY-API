@@ -2,7 +2,7 @@
   "info": {
     "name": "HAVENLY API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "HAVENLY DEPI backend, aligned with GitHub main. Run Starter Checks only after local server startup. The other 23 requests are proposed feature contracts; current handlers return 501 until implemented. Test writes and deletes only with disposable accounts and listings. Fill testEmail, testPassword, accessToken, propertyId, ownedPropertyId and imageUrl locally; never share credentials. Dashboard summary and image upload are deferred until matching routes exist."
+    "description": "HAVENLY API. Run Starter Checks after starting the API. Use disposable accounts, listings and enquiries for writes. Set sample IDs, credentials and accessToken locally."
   },
   "variable": [
     {
@@ -32,6 +32,14 @@
     {
       "key": "accessToken",
       "value": ""
+    },
+    {
+      "key": "enquiryId",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": ""
     }
   ],
   "item": [
@@ -44,7 +52,7 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/api/auth/register",
-            "description": "Planned feature; currently returns 501. Use disposable test data only. ",
+            "description": "Register a disposable member or owner account.",
             "auth": {
               "type": "noauth"
             },
@@ -70,7 +78,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
                   "pm.test('Token returned', () => pm.expect(pm.response.json().token).to.be.a('string').and.not.empty);",
                   "pm.test('Public user', () => { const u = pm.response.json().user; pm.expect(u).to.be.an('object'); pm.expect(u).not.to.have.property('password'); pm.expect(u).not.to.have.property('passwordHash'); });"
                 ]
@@ -84,7 +92,7 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/api/auth/login",
-            "description": "Planned feature; currently returns 501. Use disposable test data only. Copy the token to local accessToken; never share it.",
+            "description": "Sign in to a disposable account and copy its token to accessToken.",
             "auth": {
               "type": "noauth"
             },
@@ -110,7 +118,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
                   "pm.test('Token returned', () => pm.expect(pm.response.json().token).to.be.a('string').and.not.empty);",
                   "pm.test('Public user', () => { const u = pm.response.json().user; pm.expect(u).to.be.an('object'); pm.expect(u).not.to.have.property('password'); pm.expect(u).not.to.have.property('passwordHash'); });"
                 ]
@@ -124,7 +132,7 @@
           "request": {
             "method": "GET",
             "url": "{{baseUrl}}/api/users/me",
-            "description": "Planned feature; currently returns 501. Use disposable test data only. ",
+            "description": "Read the signed-in account profile.",
             "auth": {
               "type": "noauth"
             },
@@ -141,7 +149,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
                   "pm.test('Public profile', () => { const b = pm.response.json(); const u = b.user || b; pm.expect(u).to.be.an('object'); pm.expect(u).not.to.have.property('password'); pm.expect(u).not.to.have.property('passwordHash'); });"
                 ]
               }
@@ -154,7 +162,7 @@
           "request": {
             "method": "PATCH",
             "url": "{{baseUrl}}/api/users/me",
-            "description": "Planned feature; currently returns 501. Use disposable test data only. ",
+            "description": "Update a disposable account profile.",
             "auth": {
               "type": "noauth"
             },
@@ -184,7 +192,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
                   "pm.test('Public profile', () => { const b = pm.response.json(); const u = b.user || b; pm.expect(u).to.be.an('object'); pm.expect(u).not.to.have.property('password'); pm.expect(u).not.to.have.property('passwordHash'); });"
                 ]
               }
@@ -202,8 +210,8 @@
           "name": "List properties",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/properties",
-            "description": "Planned feature; currently returns 501. Use disposable test data only. Filters: purpose, type, location, minPrice, maxPrice, bedrooms, bathrooms, sortBy, featured.",
+            "url": "{{baseUrl}}/api/properties?page=1&limit=10",
+            "description": "Browse published listings. Supports page, limit, purpose, type, location, minPrice, maxPrice, bedrooms, bathrooms, sortBy and featured.",
             "auth": {
               "type": "noauth"
             },
@@ -215,7 +223,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
                   "pm.test('data is an array', () => pm.expect(pm.response.json().data).to.be.an('array'));"
                 ]
               }
@@ -228,7 +236,7 @@
           "request": {
             "method": "GET",
             "url": "{{baseUrl}}/api/properties/{{propertyId}}",
-            "description": "Planned feature; currently returns 501. Use disposable test data only. ",
+            "description": "Read a published property.",
             "auth": {
               "type": "noauth"
             },
@@ -240,7 +248,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
                   "pm.test('data is an object', () => pm.expect(pm.response.json().data).to.be.an('object'));"
                 ]
               }
@@ -568,7 +576,7 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/api/enquiries",
-            "description": "Planned feature; currently returns 501. Use disposable test data only. ",
+            "description": "Send an enquiry about a disposable published listing.",
             "auth": {
               "type": "noauth"
             },
@@ -594,7 +602,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
                 ]
               }
             }
@@ -670,7 +678,7 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/api/admin/properties",
-            "description": "Planned feature; currently returns 501. Owner/admin test account only; use a disposable test listing, never real data.",
+            "description": "Create a disposable property owned by the signed-in account.",
             "auth": {
               "type": "noauth"
             },
@@ -700,7 +708,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
                 ]
               }
             }
@@ -712,7 +720,7 @@
           "request": {
             "method": "PATCH",
             "url": "{{baseUrl}}/api/admin/properties/{{ownedPropertyId}}",
-            "description": "Planned feature; currently returns 501. Owner/admin test account only; use a disposable test listing, never real data.",
+            "description": "Update a listing owned by the signed-in account.",
             "auth": {
               "type": "noauth"
             },
@@ -742,7 +750,112 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Enquiry Management",
+      "item": [
+        {
+          "name": "List property enquiries",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/enquiries?page=1&limit=10",
+            "description": "Use a property owner's accessToken.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "List all enquiries",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/enquiries/all?page=1&limit=10",
+            "description": "Use an admin accessToken.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Update enquiry status",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/enquiries/{{enquiryId}}/status",
+            "description": "Use the listing owner's or an admin's accessToken and a disposable enquiry.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"read\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
                 ]
               }
             }
@@ -759,8 +872,8 @@
           "name": "My listings",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/admin/properties",
-            "description": "Planned feature; currently returns 501. Owner/admin test account only; use a disposable test listing, never real data.",
+            "url": "{{baseUrl}}/api/properties/mine?page=1&limit=10",
+            "description": "List the signed-in account's own properties, including drafts.",
             "auth": {
               "type": "noauth"
             },
@@ -777,7 +890,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
                 ]
               }
             }
@@ -789,7 +902,7 @@
           "request": {
             "method": "GET",
             "url": "{{baseUrl}}/api/admin/properties/{{ownedPropertyId}}",
-            "description": "Planned feature; currently returns 501. Owner/admin test account only; use a disposable test listing, never real data.",
+            "description": "Read a listing owned by the signed-in account.",
             "auth": {
               "type": "noauth"
             },
@@ -806,7 +919,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
                 ]
               }
             }
@@ -818,7 +931,7 @@
           "request": {
             "method": "DELETE",
             "url": "{{baseUrl}}/api/admin/properties/{{ownedPropertyId}}",
-            "description": "Planned feature; currently returns 501. Owner/admin test account only; use a disposable test listing, never real data.",
+            "description": "Delete a disposable listing owned by the signed-in account.",
             "auth": {
               "type": "noauth"
             },
@@ -835,7 +948,136 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Successful response after implementation', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Dashboard statistics",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin/dashboard",
+            "description": "Use an admin accessToken.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "List users",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin/users?page=1&limit=10",
+            "description": "Use an admin accessToken.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Get user",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin/users/{{userId}}",
+            "description": "Use an admin accessToken.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Update user status",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/admin/users/{{userId}}/status",
+            "description": "Use an admin accessToken and a disposable user.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"active\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
                 ]
               }
             }
